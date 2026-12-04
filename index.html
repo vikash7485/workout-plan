@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FitCoach">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>FitCoach – Personal Trainer</title>
 <style>
   :root{
@@ -135,6 +138,18 @@
   footer a{color:var(--muted)}
 
   button,input,select,summary{touch-action:manipulation}
+  .topr{display:flex;align-items:center;gap:10px}
+  .installbtn{background:var(--accent);color:#111;border:0;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 0 rgba(182,242,58,.6);animation:pulse 2.4s 3}
+  .installbtn[hidden]{display:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(182,242,58,0)}100%{box-shadow:0 0 0 0 rgba(182,242,58,0)}}
+  .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+  .modal[hidden]{display:none}
+  .modal .sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:440px;width:100%;margin-bottom:env(safe-area-inset-bottom)}
+  .modal .sheet h3{font-size:19px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  .modal .sheet h3 img{width:40px;height:40px;border-radius:10px}
+  .modal ol{padding-left:20px;margin:12px 0;font-size:15px}
+  .modal ol li{margin-bottom:8px}
+  .modal .key{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-weight:700}
   .gymbtn{width:100%;height:auto;padding:14px;margin:0 0 16px;font-size:17px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
   .gymbtn small{font-weight:600;font-size:12px;opacity:.7}
   /* ---------- gym mode ---------- */
@@ -206,6 +221,7 @@
     nav button .i{font-size:20px;line-height:1.1}
     nav button.active{background:rgba(182,242,58,.14);color:var(--accent)}
     header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+    body.caninstall #hdrInfo{display:none}
     .top{padding:10px 0}
     .g4{grid-template-columns:1fr 1fr;gap:10px}
     .stat .v{font-size:20px}
@@ -221,7 +237,8 @@
   <div class="wrap">
     <div class="top">
       <div class="logo">Fit<span>Coach</span> 💪</div>
-      <div class="small muted" id="hdrInfo"></div>
+      <div class="topr"><div class="small muted" id="hdrInfo"></div>
+        <button id="installBtn" class="installbtn" hidden>⬇ Install App</button></div>
     </div>
     <nav id="nav">
       <button data-tab="today" class="active"><span class="i">🏠</span><span>Today</span></button>
@@ -378,6 +395,16 @@
 </section>
 </main>
 <div id="timer"><span>⏱ Rest <span id="tLeft">0:00</span></span><button id="tAdd">+30s</button><button id="tSkip">Skip</button></div>
+
+<!-- install help (shown when the browser can't show its own install popup, e.g. iPhone) -->
+<div id="installHelp" class="modal" hidden>
+  <div class="sheet">
+    <h3><img src="icons/icon-192.png" alt="">Add FitCoach to Home Screen</h3>
+    <p class="small muted">Phone pe app jaisa khulega – full screen, ek tap me, gym me bina internet ke bhi.</p>
+    <div id="installSteps"></div>
+    <button class="btn" style="width:100%;height:48px" onclick="document.getElementById('installHelp').hidden=true">Samajh gaya 👍</button>
+  </div>
+</div>
 
 <!-- GYM MODE (full screen, phone-first) -->
 <div id="gym" class="gym" hidden>
@@ -1175,6 +1202,38 @@ document.getElementById('saveProfile').onclick=()=>{
   profile={w:+pW.value||54,h:+pH.value||170,a:+pA.value||21,s:pS.value,g:pG.value};
   LS.set('profile',profile); renderProfile(); renderToday();
 };
+
+/* ---------------- install app (Add to Home Screen) ---------------- */
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let installEvt = null;
+function showInstall(on){ document.getElementById('installBtn').hidden=!on; document.body.classList.toggle('caninstall',on); }
+showInstall(!isStandalone());                       // always offer it in a normal browser tab
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(true); });
+window.addEventListener('appinstalled', () => { installEvt = null; showInstall(false); });
+document.getElementById('installBtn').onclick = async () => {
+  if (installEvt) {                                  // Android Chrome / Edge / desktop Chrome: real install popup
+    installEvt.prompt();
+    const r = await installEvt.userChoice; installEvt = null;
+    if (r.outcome === 'accepted') showInstall(false);
+    return;
+  }
+  const steps = isIOS
+    ? `<ol><li><b>Safari</b> me ye page kholo (Chrome me nahi hota).</li>
+         <li>Neeche <span class="key">Share ⬆️</span> button dabao.</li>
+         <li>Scroll karke <span class="key">Add to Home Screen ➕</span> chuno.</li>
+         <li>Upar <span class="key">Add</span> dabao. Ho gaya! 🎉</li></ol>`
+    : `<ol><li>Browser ka <span class="key">⋮</span> menu kholo (upar right corner).</li>
+         <li><span class="key">Install app</span> ya <span class="key">Add to Home screen</span> chuno.</li>
+         <li><span class="key">Install</span> / <span class="key">Add</span> dabao. Ho gaya! 🎉</li></ol>
+       ${location.protocol==='file:'?'<p class="small" style="color:var(--yellow)">⚠️ Ye file seedha khuli hai. Install ke liye website ko link (https://…) se kholo.</p>':''}`;
+  document.getElementById('installSteps').innerHTML = steps;
+  document.getElementById('installHelp').hidden = false;
+};
+document.getElementById('installHelp').addEventListener('click', e => { if (e.target.id === 'installHelp') e.target.hidden = true; });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 
 bwDate.value=TODAY;
 if(!bw.length){ bw=[{d:TODAY,kg:profile.w}]; LS.set('bw',bw); }
