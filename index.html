@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitCoach">
+<title>FitCoach – Personal Trainer</title>
+<style>
+  :root{
+    --bg:#0f1216; --card:#171c22; --card2:#1e252d; --line:#2a323c;
+    --text:#e8ecf1; --muted:#8b96a5; --accent:#b6f23a; --accent2:#ff7a3d;
+    --blue:#4cc3ff; --pink:#ff5d8f; --yellow:#ffd23f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  header{position:sticky;top:0;z-index:10;background:rgba(15,18,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+  .logo{font-weight:800;font-size:20px}
+  .logo span{color:var(--accent)}
+  nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+  nav button{background:var(--card);color:var(--muted);border:1px solid var(--line);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;white-space:nowrap;font-size:14px;display:flex;gap:6px;align-items:center}
+  nav button.active{background:var(--accent);color:#111;border-color:var(--accent)}
+  main{padding:20px 0 60px}
+  section{display:none}
+  section.active{display:block}
+  h1{font-size:26px;margin-bottom:4px}
+  h2{font-size:20px;margin:22px 0 12px}
+  h3{font-size:16px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .stat .v{font-size:24px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:13px}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+  .pill.a{background:rgba(182,242,58,.12);color:var(--accent);border-color:rgba(182,242,58,.35)}
+  .pill.o{background:rgba(255,122,61,.12);color:var(--accent2);border-color:rgba(255,122,61,.35)}
+  .btn{background:var(--accent);color:#111;border:0;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn.sm{padding:6px 11px;font-size:13px}
+  input,select{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 11px;border-radius:10px;font-size:16px;width:100%}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .row>*{flex:1;min-width:110px}
+  .bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;transition:width .4s}
+  /* day tabs */
+  .days{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 16px;padding:0 16px 4px;scroll-snap-type:x mandatory}
+  .days button{flex:1 0 128px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:12px;cursor:pointer;text-align:left}
+  .days button b{display:block;font-size:14px}
+  .days button small{color:var(--muted);font-size:12px}
+  .days button.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .days button.today::after{content:"TODAY";float:right;font-size:10px;color:var(--accent);font-weight:800}
+  /* exercise cards */
+  .ex{display:grid;grid-template-columns:340px 1fr;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .viz{border-radius:14px;border:1px solid var(--line);position:relative;overflow:hidden;background:#fff;aspect-ratio:4/3}
+  .viz .photos{position:absolute;inset:0}
+  .viz .photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .viz .photos img.b,.viz .photos .tb{animation:swap 3s infinite}
+  .viz .photos .ta{animation:swapA 3s infinite}
+  @keyframes swapA{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
+  .viz .photos .tag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#111}
+  .viz .photos .ta{background:var(--blue)} .viz .photos .tb{background:var(--accent2)}
+  .viz.paused .photos img.b,.viz.paused .photos .tb{animation:none;opacity:0}
+  .viz.paused .photos .ta{animation:none;opacity:1}
+  .viz.paused.showb .photos img.b,.viz.paused.showb .photos .tb{opacity:1}
+  .viz.paused.showb .photos .ta{opacity:0}
+  @keyframes swap{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+  .viz svg{display:none;width:100%;height:100%;background:radial-gradient(circle at 50% 40%,#212a33,#151a20)}
+  .viz.anim svg{display:block}
+  .viz.anim .photos{display:none}
+  .viz .num{position:absolute;top:8px;left:8px;font-weight:800;color:#111;background:var(--accent);font-size:12px;padding:1px 8px;border-radius:99px;z-index:2}
+  .viz .ctrl{position:absolute;bottom:8px;right:8px;display:flex;gap:4px;z-index:2}
+  .viz .ctrl button{background:rgba(15,18,22,.8);color:#fff;border:0;border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer}
+  .viz .ctrl button.on{background:var(--accent);color:#111}
+  .viz .lbl{position:absolute;bottom:8px;left:8px;background:rgba(15,18,22,.75);color:#fff;font-size:11px;padding:2px 8px;border-radius:8px;z-index:2}
+  .ex h3{font-size:19px;margin-bottom:6px}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .ex ol{padding-left:20px;margin:6px 0 10px}
+  .ex ol li{margin-bottom:3px;font-size:14px}
+  .warn{font-size:13px;color:#ffb199;margin-bottom:8px}
+  .tip{font-size:13px;background:rgba(182,242,58,.08);border-left:3px solid var(--accent);padding:8px 10px;border-radius:6px;margin-bottom:10px}
+  details.how summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
+  /* set tracker */
+  .tracker{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+  .last{font-size:13px;margin-bottom:6px}
+  .next{font-size:13px;padding:7px 10px;border-radius:8px;margin-bottom:10px}
+  .next.up{background:rgba(182,242,58,.12);color:var(--accent)}
+  .next.same{background:rgba(76,195,255,.1);color:var(--blue)}
+  .next.new{background:rgba(255,210,63,.1);color:var(--yellow)}
+  .stepsel{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .stepsel select{width:auto;padding:6px 8px;font-size:14px}
+  .setrow{display:grid;grid-template-columns:30px 1fr 1fr 48px;gap:8px;align-items:center;margin-bottom:7px}
+  .setrow .sn{font-weight:800;color:var(--muted);text-align:center}
+  .setrow input{padding:9px 8px;text-align:center;font-weight:700}
+  .setrow .ok{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:18px;cursor:pointer}
+  .setrow.done input{border-color:rgba(182,242,58,.5)}
+  .setrow.done .ok{background:var(--accent);color:#111;border-color:var(--accent)}
+  .sethead{display:grid;grid-template-columns:30px 1fr 1fr 48px;gap:8px;font-size:11px;color:var(--muted);text-transform:uppercase;text-align:center;margin-bottom:4px}
+  .hist{font-size:13px;margin-top:8px}
+  .hist summary{cursor:pointer;color:var(--muted)}
+  .hist table td{padding:5px 4px}
+  .up{color:var(--accent)} .down{color:var(--pink)}
+  /* rest timer */
+  #timer{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:30;background:var(--accent);color:#111;font-weight:800;padding:10px 16px;border-radius:999px;display:none;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  #timer.show{display:flex}
+  #timer button{background:#111;color:var(--accent);border:0;border-radius:99px;padding:4px 10px;font-weight:700;cursor:pointer}
+  /* food */
+  .foodlist{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow:auto;margin:8px 0}
+  .chip{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:6px 11px;border-radius:999px;font-size:13px;cursor:pointer}
+  .chip.sel{background:var(--accent);color:#111;border-color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+  td.n,th.n{text-align:right}
+  .del{background:none;border:0;color:var(--pink);cursor:pointer;font-size:18px;padding:4px}
+  .ring{position:relative;width:150px;height:150px;margin:0 auto}
+  .ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .c b{font-size:26px}
+  .water{display:flex;gap:6px;flex-wrap:wrap}
+  .glass{width:30px;height:40px;border:2px solid var(--blue);border-radius:0 0 8px 8px;cursor:pointer;background:transparent}
+  .glass.full{background:linear-gradient(to top,var(--blue) 75%,transparent 75%)}
+  .meal h3{color:var(--accent);margin-bottom:6px}
+  .meal ul{padding-left:18px;font-size:14px}
+  .datenav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .datenav b{flex:1;text-align:center}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+  footer a{color:var(--muted)}
+
+  button,input,select,summary{touch-action:manipulation}
+  .gymbtn{width:100%;height:auto;padding:14px;margin:0 0 16px;font-size:17px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .gymbtn small{font-weight:600;font-size:12px;opacity:.7}
+  /* ---------- gym mode ---------- */
+  body.gymon{overflow:hidden}
+  .gym{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+  .gym[hidden]{display:none}
+  .gtop{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}
+  .gtop button{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:18px;cursor:pointer;flex:none}
+  .gtitle{flex:1;text-align:center;min-width:0}
+  .gtitle b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gtitle small{color:var(--muted);font-size:12px}
+  .gclock{width:44px;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .gdots{display:flex;gap:5px;padding:0 12px 10px;max-width:560px;width:100%;margin:0 auto}
+  .gdots button{flex:1;height:8px;border-radius:9px;background:var(--card2);border:0;cursor:pointer;padding:0}
+  .gdots button.done{background:var(--accent)}
+  .gdots button.cur{background:#fff}
+  .gdots button.cur.done{background:linear-gradient(90deg,var(--accent),#fff)}
+  .gbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(20px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+  .gviz .viz{aspect-ratio:auto;height:min(32vh,300px)}
+  .gname{font-size:21px;margin:10px 0 6px;line-height:1.25}
+  .gsets{display:flex;gap:6px;overflow-x:auto;margin:10px -12px;padding:2px 12px 4px}
+  .gchip{flex:0 0 auto;min-width:76px;padding:7px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--muted);text-align:center;font-size:12px;cursor:pointer}
+  .gchip b{display:block;font-size:13px;color:var(--text)}
+  .gchip.done{background:rgba(182,242,58,.12);border-color:rgba(182,242,58,.5);color:var(--accent)}
+  .gchip.done b{color:var(--accent)}
+  .gchip.cur{border-color:#fff;box-shadow:0 0 0 1px #fff inset}
+  .gchip.add{min-width:52px;font-size:18px;line-height:1.1}
+  .gchip.add span{display:block;font-size:11px}
+  .gstep{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gfield{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 6px;text-align:center}
+  .gfield label{font-size:11px;letter-spacing:.6px;margin-bottom:4px}
+  .gfield small{color:var(--muted);font-size:11px}
+  .gctl{display:flex;align-items:center;gap:4px}
+  .gctl button{width:46px;height:56px;flex:none;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:28px;font-weight:700;cursor:pointer;user-select:none}
+  .gctl button:active{background:var(--accent);color:#111}
+  .gctl input{flex:1;min-width:0;text-align:center;font-size:28px;font-weight:800;background:none;border:0;padding:4px 0;color:var(--text)}
+  .gdone{width:100%;margin:12px 0 8px;height:68px;border-radius:18px;border:0;background:var(--accent);color:#111;font-size:21px;font-weight:900;cursor:pointer;letter-spacing:.3px}
+  .gdone:active{transform:scale(.98)}
+  .gdone.undo{background:var(--card2);color:var(--text);border:1px solid var(--line);height:52px;font-size:16px;font-weight:700}
+  .gnextbig{width:100%;padding:14px;margin-bottom:8px;font-size:15px}
+  .gnav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .gnav .btn{height:50px}
+  .gnav .btn:disabled{opacity:.35}
+  .gym details.how{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:6px}
+  .gfinish{text-align:center;padding-top:30px}
+  .grest{position:absolute;inset:0;z-index:5;background:rgba(15,18,22,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+  .grest[hidden]{display:none}
+  .grest>small:first-child{letter-spacing:3px;color:var(--muted);font-weight:800}
+  .gring{position:relative;width:min(240px,62vw);aspect-ratio:1}
+  .gring svg{width:100%;height:100%}
+  .gtime{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;font-variant-numeric:tabular-nums}
+  .grest.soon .gtime{color:var(--accent2)}
+  .grest.soon #gArc{stroke:var(--accent2)}
+  .grest p{font-size:16px}
+  .gbtns{display:flex;gap:10px;width:100%;max-width:360px}
+  .gbtns button{flex:1;height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:17px;font-weight:800;cursor:pointer}
+  .gbtns button.pri{background:var(--accent);color:#111;border:0}
+  /* ---------- mobile ---------- */
+  @media(max-width:820px){
+    .ex{grid-template-columns:1fr;padding:12px;gap:12px}
+  }
+  @media(max-width:720px){
+    .wrap{padding:0 12px}
+    .days{margin:10px -12px 14px;padding:0 12px 4px}
+    h1{font-size:22px}
+    main{padding:14px 0 90px}
+    nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(15,18,22,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));overflow:visible}
+    nav button{flex-direction:column;gap:1px;border:0;background:none;border-radius:10px;padding:5px 2px;font-size:10px}
+    nav button .i{font-size:20px;line-height:1.1}
+    nav button.active{background:rgba(182,242,58,.14);color:var(--accent)}
+    header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+    .top{padding:10px 0}
+    .g4{grid-template-columns:1fr 1fr;gap:10px}
+    .stat .v{font-size:20px}
+    .card{padding:13px}
+    .hm{display:none}
+    #timer{bottom:calc(78px + env(safe-area-inset-bottom))}
+    footer{padding-bottom:90px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">Fit<span>Coach</span> 💪</div>
+      <div class="small muted" id="hdrInfo"></div>
+    </div>
+    <nav id="nav">
+      <button data-tab="today" class="active"><span class="i">🏠</span><span>Today</span></button>
+      <button data-tab="workout"><span class="i">🏋️</span><span>Workout</span></button>
+      <button data-tab="food"><span class="i">🍽️</span><span>Food</span></button>
+      <button data-tab="diet"><span class="i">🥗</span><span>Diet</span></button>
+      <button data-tab="progress"><span class="i">📈</span><span>Progress</span></button>
+      <button data-tab="profile"><span class="i">⚙️</span><span>Profile</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- TODAY -->
+<section id="today" class="active">
+  <h1 id="greet">Aaj ka plan</h1>
+  <p class="muted" id="todaySub"></p>
+  <div class="grid g4" style="margin-top:16px" id="stats"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" id="todayWorkout"></div>
+    <div class="card">
+      <h3>Aaj ka khana</h3>
+      <div id="todayFood" style="margin-top:10px"></div>
+      <h3 style="margin-top:16px">Paani (glasses, 250 ml)</h3>
+      <div class="water" id="waterToday" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKOUT -->
+<section id="workout">
+  <h1>5-Day Workout Plan</h1>
+  <p class="muted small">Mon–Fri gym, Sat–Sun rest · Har din 6 exercise · Photo me start ↔ finish position dekho.</p>
+  <details class="card" style="margin-top:12px">
+    <summary style="cursor:pointer;font-weight:700">🔥 Warm-up & weight badhane ke rules</summary>
+    <p class="small muted" style="margin-top:8px"><b style="color:var(--text)">Warm-up (8–10 min):</b> 5 min treadmill/cycle → arm circles, leg swings, hip circles (10 each) → pehli exercise ke 2 light sets (50% weight).</p>
+    <p class="small muted" style="margin-top:6px"><b style="color:var(--text)">Har set ke baad weight:</b> har exercise me "Har set ke baad +" choose karo (jaise +2.5 kg). Set 1 ka weight dalo, baaki sets khud bhar jaayenge. Jo actually uthaya wo badal ke ✓ karo.</p>
+    <p class="small muted" style="margin-top:6px"><b style="color:var(--text)">Next time kitna:</b> pichhli baar saare sets me top reps ho gaye → app bolega weight badhao. Nahi hue → same weight, pehle reps poore karo.</p>
+  </details>
+  <div class="days" id="dayTabs"></div>
+  <div id="dayHead"></div>
+  <div id="exList"></div>
+</section>
+
+<!-- FOOD -->
+<section id="food">
+  <h1>Food Tracker</h1>
+  <div class="datenav">
+    <button class="btn ghost sm" id="prevDay">◀</button>
+    <b id="foodDate"></b>
+    <button class="btn ghost sm" id="nextDay">▶</button>
+    <button class="btn ghost sm" id="goToday">Today</button>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <div class="ring"><svg viewBox="0 0 150 150" id="kcalRing"></svg><div class="c"><b id="kcalNum">0</b><span class="small muted" id="kcalOf"></span></div></div>
+        <div style="flex:1;min-width:180px" id="macroBars"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Food add karo</h3>
+      <input id="foodSearch" placeholder="Search: roti, paneer, egg, chicken..." style="margin-top:8px">
+      <div class="foodlist" id="foodList"></div>
+      <div class="row">
+        <div><label>Quantity (servings)</label><input type="number" inputmode="decimal" id="foodQty" value="1" min="0.25" step="0.25"></div>
+        <div><label>Meal</label><select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Pre/Post Workout</option><option>Dinner</option></select></div>
+        <div style="flex:0"><button class="btn" id="addFood">Add</button></div>
+      </div>
+      <p class="small muted" id="selInfo" style="margin-top:8px">Upar list se food choose karo.</p>
+      <details style="margin-top:10px">
+        <summary class="small" style="cursor:pointer">+ Custom food (jo list me nahi hai)</summary>
+        <div class="row" style="margin-top:8px">
+          <div style="min-width:100%"><label>Name / serving</label><input id="cName" placeholder="e.g. Maggi 1 pack"></div>
+          <div><label>kcal</label><input type="number" inputmode="decimal" id="cK"></div>
+          <div><label>Protein g</label><input type="number" inputmode="decimal" id="cP"></div>
+          <div><label>Carbs g</label><input type="number" inputmode="decimal" id="cC"></div>
+          <div><label>Fat g</label><input type="number" inputmode="decimal" id="cF"></div>
+          <div style="flex:0"><button class="btn ghost" id="addCustom">Save</button></div>
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Log</h3>
+    <table style="margin-top:8px"><thead><tr><th class="hm">Meal</th><th>Food</th><th class="n">Qty</th><th class="n">kcal</th><th class="n">P</th><th class="n hm">C</th><th class="n hm">F</th><th></th></tr></thead><tbody id="logBody"></tbody></table>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Paani</h3>
+    <div class="water" id="waterFood" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- DIET -->
+<section id="diet">
+  <h1>Diet Guide (Lean Bulk)</h1>
+  <p class="muted" id="dietSub"></p>
+  <div class="grid g2" style="margin-top:14px" id="meals"></div>
+  <div class="card" style="margin-top:14px">
+    <h3>Rules</h3>
+    <ul style="padding-left:18px;margin-top:8px;font-size:14px">
+      <li>Har meal me protein source rakho: dal, paneer, curd, eggs, chicken, soya, whey.</li>
+      <li>Weight nahi badh raha 2 hafte me? Roz ~200 kcal aur add karo (1 glass milk + 1 banana).</li>
+      <li>Weekly 0.25–0.5 kg badhna sahi hai. Zyada tez badha to fat badhega.</li>
+      <li>Neend 7–8 ghante. Muscle gym me nahi, rest me banti hai.</li>
+      <li>Paani 3–3.5 litre roz.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress">
+  <h1>Progress</h1>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Body weight log</h3>
+      <div class="row" style="margin-top:8px">
+        <div><label>Date</label><input type="date" id="bwDate"></div>
+        <div><label>Weight (kg)</label><input type="number" inputmode="decimal" id="bwKg" step="0.1"></div>
+        <div style="flex:0"><button class="btn" id="addBw">Add</button></div>
+      </div>
+      <svg id="bwChart" viewBox="0 0 400 180" style="width:100%;margin-top:14px"></svg>
+      <div id="bwList" class="small muted"></div>
+    </div>
+    <div class="card">
+      <h3>Workout consistency (last 4 weeks)</h3>
+      <div id="streak" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Strength progress (har exercise)</h3>
+    <p class="small muted">Last = pichhli session ka heaviest set · Best = ab tak ka sabse heavy · Change = pehli session se ab tak</p>
+    <div id="lifts" style="margin-top:8px;overflow-x:auto"></div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile">
+  <h1>Profile</h1>
+  <div class="card" style="margin-top:14px;max-width:640px">
+    <div class="row">
+      <div><label>Weight (kg)</label><input type="number" inputmode="decimal" id="pW" step="0.1"></div>
+      <div><label>Height (cm)</label><input type="number" inputmode="decimal" id="pH"></div>
+      <div><label>Age</label><input type="number" inputmode="numeric" id="pA"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Gender</label><select id="pS"><option value="m">Male</option><option value="f">Female</option></select></div>
+      <div><label>Goal</label><select id="pG"><option value="bulk">Lean bulk (muscle gain)</option><option value="maint">Maintain / recomp</option><option value="cut">Fat loss</option></select></div>
+      <div style="flex:0"><button class="btn" id="saveProfile">Save</button></div>
+    </div>
+    <div id="calcOut" style="margin-top:16px" class="small"></div>
+  </div>
+</section>
+</main>
+<div id="timer"><span>⏱ Rest <span id="tLeft">0:00</span></span><button id="tAdd">+30s</button><button id="tSkip">Skip</button></div>
+
+<!-- GYM MODE (full screen, phone-first) -->
+<div id="gym" class="gym" hidden>
+  <div class="gtop">
+    <button id="gClose" aria-label="Close gym mode">✕</button>
+    <div class="gtitle"><b id="gDay"></b><small id="gCount"></small></div>
+    <span class="gclock" id="gClock">0:00</span>
+  </div>
+  <div class="gdots" id="gDots"></div>
+  <div class="gbody" id="gBody"></div>
+  <div class="grest" id="gRest" hidden>
+    <small>REST</small>
+    <div class="gring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="104" fill="none" stroke="#1e252d" stroke-width="16"/><circle id="gArc" cx="120" cy="120" r="104" fill="none" stroke="var(--accent)" stroke-width="16" stroke-linecap="round" transform="rotate(-90 120 120)"/></svg><div class="gtime" id="gTime">0:00</div></div>
+    <p id="gNext"></p>
+    <div class="gbtns"><button id="gAdd">+30 sec</button><button id="gSkip" class="pri">Skip rest ▶</button></div>
+    <small class="muted">Saans lo, paani piyo 💧</small>
+  </div>
+</div>
+<footer>FitCoach · Data sirf tumhare browser me save hota hai. Koi dard/injury ho to exercise rok do aur doctor/physio se baat karo.<br>Exercise photos: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB</a> (public domain) – images/ folder me saved, offline chalte hain.</footer>
+
+<script>
+/* ---------------- storage ---------------- */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('fc_'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('fc_'+k, JSON.stringify(v)); }catch(e){} }
+};
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY = dkey(new Date());
+const fmtD = k => new Date(k+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const ago = k => { const n=Math.round((new Date(TODAY)-new Date(k))/864e5); return n===1?'kal':n+' din pehle'; };
+
+let profile = LS.get('profile', {w:54, h:170, a:21, s:'m', g:'bulk'});
+
+function targets(p){
+  const bmr = 10*p.w + 6.25*p.h - 5*p.a + (p.s==='m' ? 5 : -161);
+  const tdee = bmr*1.55;
+  const adj = p.g==='bulk' ? 350 : p.g==='cut' ? -400 : 0;
+  const kcal = Math.round((tdee+adj)/10)*10;
+  const protein = Math.round(p.w*(p.g==='cut' ? 2.2 : 2.0));
+  const fat = Math.round(kcal*0.25/9);
+  const carbs = Math.round((kcal - protein*4 - fat*9)/4);
+  const bmi = p.w/((p.h/100)**2);
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal, protein, fat, carbs, bmi};
+}
+
+/* ---------------- stick-figure animation: rigid-bone skeleton (FK + IK) ---------------- */
+// Angles in degrees: 0 = up, 90 = forward (right), 180 = down, -90 = back.
+// Pose keys: h hip | n neck (instead of h) | t torso angle | ne shoulder shrug
+//   legs: f foot target (IK, kb bend side) or th/sh angles (FK) · f2/th2/sh2 second leg · ft foot angle
+//   arms: w hand target (IK, eb bend side) or ua/fa angles (FK, ual = upper-arm length scale) · w2/ua2/fa2 second arm
+const BONE={T:40,UA:22,FA:21,TH:27,SH:27};
+const dir=a=>{const r=a*Math.PI/180;return [Math.sin(r),-Math.cos(r)];};
+const add=(p,v,s=1)=>[p[0]+v[0]*s,p[1]+v[1]*s];
+function ik(A,B,l1,l2,s){
+  let dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||0.001; const u=[dx/d,dy/d];
+  d=Math.min(Math.max(d,Math.abs(l1-l2)+0.5),l1+l2-0.01);
+  const a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  return [[A[0]+u[0]*a-s*u[1]*h, A[1]+u[1]*a+s*u[0]*h],[A[0]+u[0]*d, A[1]+u[1]*d]];
+}
+function solve(p){
+  const t=p.t||0; let H,N;
+  if(p.n){ N=p.n; H=add(N,dir(t),-BONE.T); } else { H=p.h; N=add(H,dir(t),BONE.T); }
+  const S=[N[0]+(p.sw||0),N[1]-(p.ne||0)];     // shoulder (sw = half shoulder width for front view, ne = shrug)
+  if(p.hw) H=[H[0]+p.hw,H[1]];                   // hip offset for front view
+  const head=add(N,dir(t+(p.ht||0)),13);
+  const arm=(ua,fa,w,eb,ual)=> ua!=null ? (()=>{const E=add(S,dir(ua),BONE.UA*(ual??1)); return [E,add(E,dir(fa),BONE.FA)];})()
+                                       : ik(S,w,BONE.UA,BONE.FA,eb??1);
+  const leg=(th,sh,f,kb)=> th!=null ? (()=>{const K=add(H,dir(th),BONE.TH); return [K,add(K,dir(sh),BONE.SH)];})()
+                                    : ik(H,f,BONE.TH,BONE.SH,kb??-1);
+  const toe=(K,F)=>{ if(p.ft!=null) return add(F,dir(p.ft),9); const v=[F[0]-K[0],F[1]-K[1]], m=Math.hypot(...v)||1; return [F[0]+8*v[1]/m, F[1]-8*v[0]/m]; };
+  const [E,W]=arm(p.ua,p.fa,p.w,p.eb,p.ual);
+  const [K,F]=leg(p.th,p.sh,p.f,p.kb);
+  const o={H,N,S,head,E,W,K,F,T:toe(K,F),Hc:p.hw?[H[0]-p.hw,H[1]]:H};
+  if(p.ua2!=null||p.w2){ [o.E2,o.W2]=arm(p.ua2,p.fa2,p.w2,p.eb2,1); }
+  if(p.th2!=null||p.f2){ [o.K2,o.F2]=leg(p.th2,p.sh2,p.f2,p.kb2); o.T2=toe(o.K2,o.F2); }
+  return o;
+}
+const ST={h:[100,92],t:0,f:[100,146]};               // standing
+const Q=(o)=>Object.assign({},ST,o);
+const ANIMS = {
+  bench:   {a:{h:[122,106],t:-90,f:[146,146],w:[91,99],eb:1}, b:{w:[84,63]}, back:['floor','bench'], front:['bar']},
+  incline: {a:{h:[125,112],t:-55,f:[151,146],w:[98,82],eb:1}, b:{w:[116,55]}, back:['floor','backrest','inclineseat'], front:['db']},
+  fly:     {a:{h:[122,106],t:-90,f:[146,146],w:[110,114],eb:1}, b:{w:[86,64]}, back:['floor','bench'], front:['db']},
+  crossover:{a:Q({sw:9,hw:5,f:[109,146],ua:60,fa:55}), b:{ua:165,fa:185}, mirror:true, back:['floor','cable:182,14','cable:18,14'], front:['handle']},
+  pushdown:{a:Q({t:8,ua:175,fa:30}), b:{fa:178}, back:['floor','cable:138,6'], front:['handle']},
+  ohext:   {a:Q({ua:-18,fa:-160}), b:{fa:-8}, back:['floor'], front:['db']},
+  pulldown:{a:{h:[100,112],t:-8,f:[127,140],ua:8,fa:4}, b:{ua:-160,fa:15}, back:['floor','seat','kneepad'], front:['latbar']},
+  row:     {a:{h:[92,96],t:62,f:[104,146],ua:180,fa:180}, b:{ua:235,fa:175}, back:['floor'], front:['bar']},
+  dbrow:   {a:{h:[120,92],t:78,f:[94,119],f2:[126,146],w2:[160,121],eb2:-1,ua:180,fa:180}, b:{ua:235,fa:175}, back:['floor','rowbench'], front:['dbv']},
+  cablerow:{a:{h:[72,126],t:25,f:[124,128],w:[128,101],eb:1}, b:{t:-8,w:[92,108]}, back:['floor','box','footplate','cable:150,120'], front:['handle']},
+  curl:    {a:Q({ua:178,fa:178}), b:{fa:22}, back:['floor'], front:['bar']},
+  hammer:  {a:Q({ua:178,fa:178}), b:{fa:25}, back:['floor'], front:['dbv']},
+  squat:   {a:Q({ua:200,fa:20}), b:{h:[80,121],t:42,ua:242,fa:62}, back:['floor'], front:['bar']},
+  rdl:     {a:Q({ua:180,fa:180}), b:{h:[84,97],t:72}, back:['floor'], front:['bar']},
+  legpress:{a:{h:[75,120],t:-55,f:[106,110],ua:160,fa:120}, b:{f:[122,90]}, back:['floor','backrest','lpbase'], front:['platform']},
+  legext:  {a:{h:[100,112],t:-5,th:90,sh:178,ua:170,fa:120}, b:{sh:92}, back:['floor','seat','backpad'], front:['shinpad']},
+  legcurl: {a:{h:[112,110],t:-90,th:90,sh:92,ua:-150,fa:-60}, b:{sh:-25}, back:['floor','prone'], front:['heelpad']},
+  calf:    {a:Q({ft:90,ua:180,fa:180}), b:{h:[104.5,84],f:[104.5,138],ft:150}, back:['floor','step'], front:['dbv']},
+  ohp:     {a:Q({ua:150,fa:-8}), b:{ua:4,fa:0}, back:['floor'], front:['bar']},
+  lateral: {a:Q({sw:9,hw:5,f:[108,146],ua:160,fa:166}), b:{ua:92,fa:90}, mirror:true, back:['floor'], front:['dbend']},
+  facepull:{a:Q({t:-6,w:[142,55],eb:-1}), b:{w:[110,40]}, back:['floor','cable:186,48'], front:['handle']},
+  shrug:   {a:Q({sw:9,hw:5,f:[108,146],ua:170,fa:174,ne:0}), b:{ne:7}, mirror:true, back:['floor'], front:['dbend']},
+  crunch:  {a:{h:[112,140],t:-90,f:[150,145],w:[59,138],eb:1}, b:{t:-58,w:[70,110]}, back:['floor','mat'], front:[]},
+  plank:   {a:{h:[118,122],t:-92,f:[168,146],ua:180,fa:-90}, b:{h:[118,119],t:-90}, back:['floor','mat'], front:[], hold:true},
+  deadlift:{a:{h:[84,110],t:52,f:[100,146],ua:180,fa:180}, b:{h:[100,92],t:0}, back:['floor'], front:['bar']},
+  pullup:  {a:{n:[100,55],t:0,w:[100,12],eb:1,th:165,sh:205}, b:{n:[100,28]}, back:['pullbar'], front:[]},
+  dips:    {a:{n:[100,40],t:5,w:[100,82],eb:1,th:170,sh:240}, b:{n:[97,66],t:12}, back:['floor','dipbars'], front:[]},
+  lunge:   {a:{h:[100,95],t:0,f:[118,146],f2:[80,146],kb2:-1,ua:180,fa:180}, b:{h:[98,120]}, back:['floor'], front:['dbv']},
+  farmer:  {a:{h:[100,96],t:0,f:[112,146],f2:[88,146],ua:180,fa:180}, b:{f:[88,146],f2:[112,146]}, back:['floor'], front:['dbv'], walk:true},
+  legraise:{a:{n:[100,55],t:0,w:[100,12],eb:1,th:172,sh:175}, b:{th:90,sh:92}, back:['pullbar'], front:[]},
+};
+const lerpV=(a,b,t)=> Array.isArray(a) ? [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t] : a+(b-a)*t;
+function poseAt(an,t){ const o={}; for(const k in an.a){ const A=an.a[k], B=an.b[k]??A; o[k]= typeof A==='number'||Array.isArray(A) ? lerpV(A,B,t) : A; } return solve(o); }
+const L=(a,b,c,w,op)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${op?` opacity="${op}"`:''}/>`;
+const PL=(pts,c,w,op)=>`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op?` opacity="${op}"`:''}/>`;
+const mx=(p,cx)=>[2*cx-p[0],p[1]];
+const PROP='#5d6877', PLATE='#ff7a3d', FIG='#e8ecf1', FIG2='#9aa6b5', JOINT='#b6f23a';
+function propSVG(name,p,an){
+  const hands = an.mirror ? [p.W, mx(p.W,p.N[0])] : [p.W];
+  const back=dir((an._t??0)-90);
+  if(name.startsWith('cable:')){
+    const [x,y]=name.slice(6).split(',').map(Number);
+    const hand = an.mirror && x<100 ? mx(p.W,p.N[0]) : p.W;
+    return `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${PROP}" stroke-width="3"/>`+L([x,y],hand,'#b8c2cf',1.5);
+  }
+  switch(name){
+    case 'floor': return L([6,147],[194,147],'#2b333d',3);
+    case 'mat': return `<rect x="30" y="144" width="150" height="3" rx="1.5" fill="#3a4b2a"/>`;
+    case 'bench': return `<rect x="56" y="111" width="88" height="7" rx="3" fill="${PROP}"/>`+L([66,118],[66,146],PROP,4)+L([134,118],[134,146],PROP,4);
+    case 'rowbench': return `<rect x="86" y="121" width="86" height="7" rx="3" fill="${PROP}"/>`+L([96,128],[96,146],PROP,4)+L([162,128],[162,146],PROP,4);
+    case 'backrest':{ const a=add(p.H,back,7), b=add(add(p.N,back,7),dir(an._t??0),4); return L(a,b,PROP,7); }
+    case 'inclineseat': return L([118,120],[140,120],PROP,7)+L([128,120],[128,146],PROP,4)+L([104,100],[104,146],PROP,4);
+    case 'lpbase': return L([62,128],[96,128],PROP,7)+L([80,128],[80,146],PROP,4)+L([40,110],[40,146],PROP,4);
+    case 'prone': return `<rect x="30" y="116" width="128" height="7" rx="3" fill="${PROP}"/>`+L([40,123],[40,146],PROP,4)+L([148,123],[148,146],PROP,4);
+    case 'seat': return `<rect x="80" y="116" width="44" height="7" rx="3" fill="${PROP}"/>`+L([100,123],[100,146],PROP,4);
+    case 'backpad': return L([88,116],[84,76],PROP,7);
+    case 'kneepad': return `<rect x="116" y="100" width="20" height="6" rx="3" fill="${PROP}"/>`+L([138,40],[138,146],PROP,3);
+    case 'box': return `<rect x="52" y="130" width="40" height="16" rx="3" fill="${PROP}"/>`;
+    case 'footplate': return L([130,108],[130,142],PROP,5);
+    case 'step': return `<rect x="96" y="147" width="30" height="5" rx="2" fill="${PROP}"/>`;
+    case 'pullbar': return L([52,12],[148,12],'#b8c2cf',4)+L([56,12],[56,152],PROP,4)+L([144,12],[144,152],PROP,4);
+    case 'dipbars': return L([72,85],[132,85],'#b8c2cf',5)+L([78,85],[78,147],PROP,4)+L([126,85],[126,147],PROP,4);
+    case 'bar': return hands.map(w=>`<circle cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" r="11" fill="none" stroke="${PLATE}" stroke-width="4"/><circle cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" r="2.5" fill="${PLATE}"/>`).join('');
+    case 'db': return hands.map(w=>`<rect x="${(w[0]-9).toFixed(1)}" y="${(w[1]-3.5).toFixed(1)}" width="18" height="7" rx="2" fill="${PLATE}"/>`).join('');
+    case 'dbv': return hands.map(w=>`<rect x="${(w[0]-3.5).toFixed(1)}" y="${(w[1]-9).toFixed(1)}" width="7" height="18" rx="2" fill="${PLATE}"/>`).join('');
+    case 'dbend': return hands.map(w=>`<circle cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" r="6.5" fill="${PLATE}"/><circle cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" r="2" fill="#7a3a1d"/>`).join('');
+    case 'handle': return hands.map(w=>`<circle cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" r="4" fill="${PLATE}"/>`).join('');
+    case 'latbar': return L([p.W[0],2],p.W,'#b8c2cf',1.5)+L([p.W[0]-24,p.W[1]],[p.W[0]+24,p.W[1]],PLATE,4);
+    case 'shinpad': return `<circle cx="${p.F[0].toFixed(1)}" cy="${p.F[1].toFixed(1)}" r="5" fill="${PLATE}"/>`;
+    case 'heelpad': return `<circle cx="${p.F[0].toFixed(1)}" cy="${p.F[1].toFixed(1)}" r="5" fill="${PLATE}"/>`;
+    case 'platform':{ const u=dir(57), q=[-u[1],u[0]], c=add(p.F,u,5); return L(add(c,q,22),add(c,q,-22),PLATE,5)+L(c,[150,40],PROP,2); }
+  }
+  return '';
+}
+function drawFig(an,t){
+  const p=poseAt(an,t); an._t=lerpV(an.a.t||0,an.b.t??an.a.t??0,t);
+  let s=an.back.map(x=>propSVG(x,p,an)).join('');
+  // far-side limbs (dimmer)
+  if(p.K2) s+=PL([p.H,p.K2,p.F2,p.T2],FIG2,7,.75);
+  if(p.E2) s+=PL([p.S,p.E2,p.W2],FIG2,6,.75);
+  if(an.mirror){ const cx=p.N[0], hx=p.Hc[0];
+    s+=PL([mx(p.H,hx),mx(p.K,hx),mx(p.F,hx),mx(p.T,hx)],FIG,7)+PL([mx(p.S,cx),mx(p.E,cx),mx(p.W,cx)],FIG,6)+L(mx(p.S,cx),p.S,FIG,9)+L(mx(p.H,hx),p.H,FIG,9); }
+  s+=PL([p.H,p.K,p.F,p.T],FIG,7);                     // leg
+  s+=L(p.Hc,p.N,FIG,11)+L(p.N,p.S,FIG,9);             // torso
+  s+=`<circle cx="${p.head[0].toFixed(1)}" cy="${p.head[1].toFixed(1)}" r="9.5" fill="${FIG}"/>`;
+  s+=PL([p.S,p.E,p.W],FIG,6);                         // arm (near side)
+  s+=[p.E,p.K].map(j=>`<circle cx="${j[0].toFixed(1)}" cy="${j[1].toFixed(1)}" r="2.6" fill="${JOINT}"/>`).join('');
+  s+=an.front.map(x=>propSVG(x,p,an)).join('');
+  return s;
+}
+// rep timing: pause at start, smooth move, pause at end, smooth return (3 s per rep)
+const ease=x=>x*x*(3-2*x);
+function repT(ph,an){
+  if(an.hold||an.walk) return 0.5-0.5*Math.cos(ph*2*Math.PI);
+  if(ph<0.12) return 0; if(ph<0.5) return ease((ph-0.12)/0.38);
+  if(ph<0.62) return 1; return 1-ease((ph-0.62)/0.38);
+}
+function animLoop(ts){
+  const ph=(ts%3000)/3000;
+  document.querySelectorAll(gym.open ? '#gym .viz.anim svg' : 'section.active .viz.anim svg').forEach(svg=>{ const an=ANIMS[svg.dataset.anim]; svg.innerHTML=drawFig(an, repT(ph,an)); });
+  requestAnimationFrame(animLoop);
+}
+
+/* ---------------- workout plan ---------------- */
+// img = folder in free-exercise-db · step = default kg increase per set · type: bb barbell, db dumbbell, m machine/cable, bw bodyweight
+const IMG = id => `images/${id}/`;   // local copy (works offline)
+const IMG_WEB = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+const PLAN = [
+ {day:'Monday', title:'Chest + Triceps', focus:'Push muscles – chest bada aur arms ka back side', ex:[
+  {id:'bench', name:'Flat Barbell Bench Press', img:'Barbell_Bench_Press_-_Medium_Grip', sets:4, reps:'8–10', rest:90, step:2.5, muscles:'Chest, front shoulder, triceps', anim:'bench',
+   steps:['Bench pe let jao, aankhein bar ke neeche. Pair zameen pe flat.','Bar ko shoulder-width se thoda wide pakdo, shoulder blades peeche squeeze karo.','Bar ko slowly (2 sec) mid-chest tak laao, elbows body se ~45° pe.','Chest se push karke bar upar seedha lock karo. Neeche aate saans in, upar out.'],
+   mistakes:'Bar chest pe bounce mat karo; hips bench se mat uthao.', tip:'Pehle 2 hafte khali bar (20 kg) ya halka weight – form set karo. Heavy sets ke liye spotter lo.'},
+  {id:'incline', name:'Incline Dumbbell Press', img:'Incline_Dumbbell_Press', sets:3, reps:'10–12', rest:75, step:2, muscles:'Upper chest, front shoulder', anim:'incline',
+   steps:['Bench ko 30° incline pe set karo.','Dumbbells chest ke side me, palms aage ki taraf.','Upar push karo jab tak arms seedhe ho, dumbbells upar halka paas aaye.','Control me neeche laao, chest me stretch feel karo.'],
+   mistakes:'45° se zyada incline = shoulder exercise ban jaati hai.', tip:'Upper chest se chest "full" dikhti hai – ye skip mat karna.'},
+  {id:'fly', name:'Dumbbell Fly', img:'Dumbbell_Flyes', sets:3, reps:'12–15', rest:60, step:1, muscles:'Chest (stretch + squeeze)', anim:'fly',
+   steps:['Flat bench pe let ke dumbbells chest ke upar, elbows halka bent.','Arms ko wide arc me side me neeche le jao jab tak chest stretch ho.','Same arc me upar laao jaise kisi ko hug kar rahe ho.','Upar 1 sec chest squeeze.'],
+   mistakes:'Heavy weight mat lo – elbows lock karke press mat banao.', tip:'Light weight, slow tempo. Ye pump exercise hai.'},
+  {id:'crossover', name:'Cable Crossover', img:'Cable_Crossover', sets:3, reps:'12–15', rest:60, step:2.5, muscles:'Inner + lower chest', anim:'crossover',
+   steps:['Dono high pulleys pe handles lagao, beech me ek kadam aage khade ho.','Halka aage jhuko, elbows soft bend.','Handles ko neeche aur andar laao jab tak haath pet ke saamne mile.','Squeeze 1 sec, phir slowly arms wapas khulne do.'],
+   mistakes:'Body jhool ke weight mat kheencho; arms bend karke press mat banao.', tip:'Haath milte waqt chest ko "nichodo" – inner chest line yahi banati hai.'},
+  {id:'pushdown', name:'Cable Tricep Pushdown (Rope)', img:'Triceps_Pushdown_-_Rope_Attachment', sets:3, reps:'12–15', rest:60, step:2.5, muscles:'Triceps', anim:'pushdown',
+   steps:['Rope high pulley pe lagao.','Elbows body ke side me lock – ye hilne nahi chahiye.','Sirf forearm se neeche push karo, neeche rope ko bahar ki taraf kholo.','Triceps squeeze, phir slowly upar.'],
+   mistakes:'Body aage jhuka ke ya shoulders use karke weight mat dhakelo.', tip:'Arms ka 2/3 size triceps hai – bade arms chahiye to ye zaroori hai.'},
+  {id:'ohext', name:'Overhead DB Tricep Extension', img:'Standing_Dumbbell_Triceps_Extension', sets:3, reps:'10–12', rest:60, step:1, muscles:'Triceps (long head)', anim:'ohext',
+   steps:['Ek dumbbell dono haathon se pakad ke sar ke upar seedha rakho.','Elbows kaan ke paas, ceiling ki taraf.','Dumbbell ko sar ke peeche slowly neeche laao.','Triceps se wapas upar extend karo.'],
+   mistakes:'Elbows bahar fail na jaaye; lower back arch mat karo.', tip:'Baith ke (back support wali bench) karna aur safe hai.'}
+ ]},
+ {day:'Tuesday', title:'Back + Biceps', focus:'Pull muscles – V-shape back aur biceps', ex:[
+  {id:'pulldown', name:'Lat Pulldown', img:'Wide-Grip_Lat_Pulldown', sets:4, reps:'10–12', rest:75, step:5, muscles:'Lats, upper back, biceps', anim:'pulldown',
+   steps:['Thigh pad set karo, bar ko shoulder se wide pakdo.','Chest upar, thoda peeche lean (10–15°).','Elbows ko neeche aur peeche kheencho, bar upper chest tak.','Slowly upar jaane do, lats me stretch.'],
+   mistakes:'Bar gardan ke peeche mat laao; body jhatke se mat hilao.', tip:'Socho haath hook hai, kheench elbows se rahe ho – lats better feel honge.'},
+  {id:'row', name:'Barbell Bent-Over Row', img:'Bent_Over_Barbell_Row', sets:4, reps:'8–10', rest:90, step:2.5, muscles:'Mid back, lats, rear shoulder', anim:'row',
+   steps:['Bar pakad ke hips peeche push karo, torso ~45° aage, back seedha.','Knees halke bent, bar ghutno ke paas.','Bar ko belly button ki taraf kheencho, shoulder blades squeeze.','Control me neeche, back round nahi hona chahiye.'],
+   mistakes:'Back round karna = lower back injury. Pehle halka weight.', tip:'Mirror me side se form check karo – back flat table jaisa.'},
+  {id:'cablerow', name:'Seated Cable Row', img:'Seated_Cable_Rows', sets:3, reps:'10–12', rest:75, step:5, muscles:'Mid back, lats', anim:'cablerow',
+   steps:['Seat pe baith ke pair plate pe, knees halke bent.','Handle pakad ke chest upar, back seedha.','Handle ko pet ki taraf kheencho, elbows body ke paas.','Shoulder blades squeeze 1 sec, phir slowly aage.'],
+   mistakes:'Peeche ki taraf jhool ke weight mat kheencho.', tip:'Ye exercise posture bhi sudharti hai.'},
+  {id:'dbrow', name:'One-Arm Dumbbell Row', img:'One-Arm_Dumbbell_Row', sets:3, reps:'10 / side', rest:60, step:2, muscles:'Lats, mid back', anim:'dbrow',
+   steps:['Ek haath aur ek knee bench pe, back flat.','Dusre haath me dumbbell, arm seedha latka.','Dumbbell ko hip ki taraf kheencho, elbow body ke paas.','Upar squeeze, slowly neeche. Phir dusri side.'],
+   mistakes:'Body ghuma ke (twist) weight mat uthao.', tip:'Ek-ek side karne se kamzor side bhi barabar strong hoti hai.'},
+  {id:'curl', name:'Barbell Curl', img:'Barbell_Curl', sets:3, reps:'10–12', rest:60, step:2.5, muscles:'Biceps', anim:'curl',
+   steps:['Seedhe khade, bar shoulder-width grip, palms aage.','Elbows body ke side me fix.','Bar ko upar curl karo shoulder tak, biceps squeeze.','3 sec me slowly neeche – yahi growth hai.'],
+   mistakes:'Kamar se jhool (swing) mat karo; elbows aage mat le jao.', tip:'Weight kam, squeeze zyada. Neeche full stretch tak jao.'},
+  {id:'hammer', name:'Hammer Curl', img:'Hammer_Curls', sets:3, reps:'12', rest:60, step:1, muscles:'Biceps, brachialis, forearm', anim:'hammer',
+   steps:['Dumbbells side me, palms ek dusre ki taraf.','Elbows fix, dumbbell ko upar laao (hammer jaisa).','Top pe 1 sec ruko.','Control me neeche.'],
+   mistakes:'Dumbbells ghuma mat do; shoulders upar mat uthao.', tip:'Ye arms ko mota dikhata hai aur grip strong karta hai.'}
+ ]},
+ {day:'Wednesday', title:'Legs', focus:'Sabse badi muscles – poori body ki growth', ex:[
+  {id:'squat', name:'Barbell Back Squat', img:'Barbell_Squat', sets:4, reps:'8–10', rest:120, step:2.5, muscles:'Quads, glutes, core', anim:'squat',
+   steps:['Bar upper back (traps) pe, pair shoulder-width, toes halke bahar.','Saans andar, core tight karo.','Hips peeche aur neeche jaise chair pe baith rahe ho; knees toes ki direction me.','Thighs parallel tak, phir heels se push karke upar.'],
+   mistakes:'Knees andar collapse na ho; heels na uthe; back round na ho.', tip:'Squat rack ke safety bars lagao. Pehle khali bar se seekho.'},
+  {id:'rdl', name:'Romanian Deadlift', img:'Romanian_Deadlift', sets:3, reps:'10', rest:90, step:2.5, muscles:'Hamstrings, glutes, lower back', anim:'rdl',
+   steps:['Bar thighs ke saamne pakad ke khade, knees halke soft.','Hips ko peeche dhakelo, bar legs se chipka rahe.','Hamstrings me stretch aaye tab tak neeche (shin ke beech).','Glutes squeeze karke hips aage laake khade ho.'],
+   mistakes:'Back round mat karo; knees zyada mat moodo – ye squat nahi.', tip:'Socho hips se peeche ka darwaza band kar rahe ho.'},
+  {id:'legpress', name:'Leg Press', img:'Leg_Press', sets:3, reps:'12', rest:90, step:10, muscles:'Quads, glutes', anim:'legpress',
+   steps:['Seat pe back aur hips flat, pair platform pe shoulder-width.','Safety lock khol ke knees chest ki taraf slowly laao.','90° tak aake heels se push karo.','Top pe knees lock mat karo.'],
+   mistakes:'Neeche hips seat se uthne na do; knees full lock nahi.', tip:'Squat ke baad safely legs ko aur volume deta hai.'},
+  {id:'legext', name:'Leg Extension', img:'Leg_Extensions', sets:3, reps:'12–15', rest:60, step:5, muscles:'Quads (front thigh)', anim:'legext',
+   steps:['Machine pe baith ke pad ankles ke upar set karo.','Handles pakdo, back seat se chipka.','Legs seedhe karo, top pe quads 1 sec squeeze.','Slowly neeche – weight stack ko girne mat do.'],
+   mistakes:'Jhatke se upar mat phenko; knees me dard ho to weight kam karo.', tip:'Thigh ke upar "teardrop" muscle isi se banti hai.'},
+  {id:'legcurl', name:'Lying Leg Curl', img:'Lying_Leg_Curls', sets:3, reps:'12', rest:60, step:5, muscles:'Hamstrings', anim:'legcurl',
+   steps:['Machine pe pet ke bal leto, pad ankles ke upar.','Handles pakdo, hips bench pe dabaa ke rakho.','Heels ko glutes ki taraf curl karo.','Slowly wapas, poora stretch.'],
+   mistakes:'Hips upar uthaa ke jhatka mat do.', tip:'Hamstrings strong = knee injury kam.'},
+  {id:'calf', name:'Standing Calf Raise', img:'Standing_Calf_Raises', sets:4, reps:'15', rest:45, step:5, muscles:'Calves', anim:'calf',
+   steps:['Machine/step ke edge pe panjon pe khade.','Heels neeche girao – full stretch.','Panjon pe jitna ho sake upar uthho, 1 sec hold.','Slowly neeche.'],
+   mistakes:'Bounce mat karo; half reps mat karo.', tip:'Calves stubborn hote hain – full range aur top pe pause zaroori.'}
+ ]},
+ {day:'Thursday', title:'Shoulders + Abs', focus:'Chaude shoulders aur strong core', ex:[
+  {id:'ohp', name:'Overhead Press (Standing)', img:'Standing_Military_Press', sets:4, reps:'8–10', rest:90, step:2.5, muscles:'Shoulders, triceps, upper chest', anim:'ohp',
+   steps:['Bar upper chest pe, grip shoulder se thoda wide.','Glutes aur core tight, back arch nahi.','Bar ko seedha upar push karo, sar thoda peeche phir aage.','Lockout ke baad control me neeche.'],
+   mistakes:'Lower back zyada arch; legs se push karna.', tip:'Dumbbell se shuru karo agar barbell bhaari lage.'},
+  {id:'lateral', name:'Dumbbell Lateral Raise', img:'Side_Lateral_Raise', sets:4, reps:'12–15', rest:60, step:1, muscles:'Side shoulders (width)', anim:'lateral',
+   steps:['Dumbbells side me, elbows halke bent.','Arms ko side me shoulder height tak uthao.','Pinky side thodi upar, jaise jug se paani daal rahe ho.','Slowly neeche – 2–3 sec.'],
+   mistakes:'Heavy lekar jhoolna; traps se uthana; shoulder se upar le jaana.', tip:'Wide shoulders ka #1 exercise. 5–7 kg kaafi hai.'},
+  {id:'facepull', name:'Cable Face Pull', img:'Face_Pull', sets:3, reps:'15', rest:60, step:2.5, muscles:'Rear shoulders, upper back', anim:'facepull',
+   steps:['Rope ko face height pe lagao.','Rope pakad ke 2 kadam peeche, arms seedhe.','Rope ko face ki taraf kheencho, haath kaan ke side, elbows high.','Squeeze, phir control me wapas.'],
+   mistakes:'Body peeche jhoolna; elbows neeche girna.', tip:'Shoulder health aur posture ke liye best.'},
+  {id:'shrug', name:'Dumbbell Shrug', img:'Dumbbell_Shrug', sets:3, reps:'12–15', rest:60, step:2, muscles:'Traps', anim:'shrug',
+   steps:['Heavy dumbbells side me, arms seedhe.','Shoulders ko seedha kaan ki taraf uthao.','Top pe 1–2 sec squeeze.','Slowly neeche.'],
+   mistakes:'Shoulders roll mat karo; arms bend mat karo.', tip:'Traps se upper body strong dikhti hai.'},
+  {id:'crunch', name:'Crunches', img:'Crunches', sets:3, reps:'15–20', rest:45, step:0, muscles:'Upper abs', anim:'crunch',
+   steps:['Peeth ke bal leto, knees bent, pair floor pe.','Haath sar ke peeche halke se (gardan mat kheencho).','Abs se shoulders floor se uthao, saans bahar.','Top pe 1 sec squeeze, slowly neeche.'],
+   mistakes:'Gardan haathon se kheenchna; jhatke se uthna.', tip:'Upar sirf 15–20 cm uthna kaafi hai – focus squeeze pe.'},
+  {id:'plank', name:'Plank', img:'Plank', sets:3, reps:'30–60 sec', rest:45, step:0, muscles:'Core, abs', anim:'plank', timed:true,
+   steps:['Forearms zameen pe, elbows shoulders ke neeche.','Body sar se heels tak seedhi line me.','Abs aur glutes tight, normal saans lo.','Time poora hone tak hold.'],
+   mistakes:'Hips neeche latakna ya bahut upar uthana.', tip:'Har hafte 10 sec badhao. Reps wale box me seconds likho.'}
+ ]},
+ {day:'Friday', title:'Strength + Full Body', focus:'Compound lifts – overall strength aur size', ex:[
+  {id:'deadlift', name:'Conventional Deadlift', img:'Barbell_Deadlift', sets:4, reps:'5–6', rest:150, step:5, muscles:'Poori back chain, glutes, hamstrings, grip', anim:'deadlift',
+   steps:['Bar mid-foot ke upar, pair hip-width. Jhuk ke bar shoulder-width pakdo.','Shins bar ko touch karein, chest upar, back seedha, lats tight.','Floor ko pairon se push karo; bar legs se chipka ke upar aaye.','Top pe hips aur knees ek saath lock, phir control me neeche.'],
+   mistakes:'Back round = sabse bada risk. Bar body se door mat jaane do.', tip:'40–50 kg se shuru, har hafte +5 kg jab form perfect ho.'},
+  {id:'pullup', name:'Pull-Ups (ya Assisted)', img:'Pullups', sets:4, reps:'6–10', rest:90, step:0, muscles:'Lats, biceps, upper back', anim:'pullup',
+   steps:['Bar ko shoulder se wide overhand grip se pakdo, full hang.','Shoulders neeche kheencho (lats engage).','Chest ko bar ki taraf kheencho jab tak chin bar ke upar.','Slowly neeche full hang tak.'],
+   mistakes:'Half reps aur kicking. Ek bhi na ho to assisted machine use karo.', tip:'Bodyweight = kg box khaali chhodo. Assisted me jitna assist liya wo likho (kam hona chahiye).'},
+  {id:'dips', name:'Parallel Bar Dips', img:'Dips_-_Chest_Version', sets:3, reps:'8–12', rest:90, step:0, muscles:'Chest, triceps, shoulders', anim:'dips',
+   steps:['Bars pakad ke arms seedhe karke upar uthho.','Thoda aage jhuko (chest focus), knees bent.','Elbows moodte hue neeche jao jab tak upper arm parallel.','Push karke wapas lockout.'],
+   mistakes:'Bahut neeche jaana – shoulder pe stress.', tip:'12 reps easy ho jaaye to belt se weight lagao aur kg likho.'},
+  {id:'lunge', name:'Dumbbell Lunges', img:'Dumbbell_Lunges', sets:3, reps:'10 / leg', rest:75, step:2, muscles:'Quads, glutes, balance', anim:'lunge',
+   steps:['Dumbbells side me, seedhe khade.','Ek bada kadam aage, dono knees 90° tak neeche.','Peeche wala knee floor ke paas (touch nahi).','Front heel se push karke wapas / agla kadam.'],
+   mistakes:'Front knee andar girna; bahut chhota kadam.', tip:'Pehle bina weight ke balance seekho.'},
+  {id:'farmer', name:"Farmer's Walk", img:'Farmers_Walk', sets:3, reps:'30–40 m', rest:60, step:2, muscles:'Grip, traps, core', anim:'farmer',
+   steps:['Heavy dumbbells dono haath me, seedhe khade.','Shoulders peeche, chest upar, core tight.','Chhote tez kadam se seedha chalo.','Distance poora karke dumbbells dhyan se neeche rakho.'],
+   mistakes:'Kamar jhukana ya ek side jhukna.', tip:'Grip strong = deadlift aur pull-ups me bhi weight badhega.'},
+  {id:'legraise', name:'Hanging Leg Raise', img:'Hanging_Leg_Raise', sets:3, reps:'10–12', rest:60, step:0, muscles:'Lower abs, hip flexors', anim:'legraise',
+   steps:['Pull-up bar se hang karo, body stable.','Legs seedhe (ya knees bent – easy) upar uthao hip level tak.','Top pe abs squeeze.','Slowly neeche, jhoolna nahi.'],
+   mistakes:'Swing karke momentum use karna.', tip:'Mushkil lage to pehle knee raises se shuru karo.'}
+ ]}
+];
+const ALL_EX = PLAN.flatMap(d=>d.ex);
+const EXMAP = Object.fromEntries(ALL_EX.map(e=>[e.id,e]));
+const REST_DAY = {title:'Rest / Active recovery', text:'Aaj gym nahi. 30–40 min walk, 10 min stretching, achhi neend aur khana poora khao. Muscles aaj grow hoti hain.'};
+
+// sets log: {date:{exId:[{kg,reps,done,manual}]}}
+let setLog = LS.get('sets', {});
+let stepCfg = LS.get('step', {});            // per-exercise custom step
+let vizMode = LS.get('viz', {});             // per-exercise 'anim' preference
+const todayIdx = (()=>{ const d=new Date().getDay(); return d>=1&&d<=5 ? d-1 : -1; })();
+let selDay = todayIdx>=0 ? todayIdx : 0;
+
+const repRange = e => { const m=String(e.reps).match(/\d+/g)||['0']; return {lo:+m[0], hi:+(m[1]||m[0])}; };
+const stepOf = e => stepCfg[e.id] ?? e.step;
+const r2 = v => Math.round(v*4)/4;   // round to 0.25
+function exHistory(id){
+  return Object.keys(setLog).filter(d=>d<TODAY && setLog[d][id] && setLog[d][id].some(s=>s.done))
+    .sort().map(d=>({d, sets:setLog[d][id].filter(s=>s.done)}));
+}
+const topKg = sets => Math.max(0,...sets.map(s=>+s.kg||0));
+function suggestion(e){
+  const h=exHistory(e.id), last=h[h.length-1], st=stepOf(e), {lo,hi}=repRange(e);
+  if(!last) return {start:'', cls:'new', msg:'Pehli baar: halka weight se start karo, form perfect rakho. Aaj ka weight hi tumhara base banega.'};
+  const s=last.sets, first=+s[0].kg||0;
+  const allHit = s.length>=e.sets && s.every(x=>(+x.reps||0)>=hi);
+  const weak = s.some(x=>(+x.reps||0)<lo);
+  const inc = st || (e.id==='pullup'||e.id==='dips'||e.timed ? 0 : 2.5);
+  if(allHit && first>0) return {start:r2(first+inc), cls:'up', msg:`🔥 Pichhli baar saare sets me ${hi}+ reps! Aaj start weight badhao: ${first} → <b>${r2(first+inc)} kg</b>`};
+  if(allHit) return {start:'', cls:'up', msg:`🔥 Saare sets me ${hi}+ reps! Aaj 1–2 reps zyada karo ya weight add karo.`};
+  if(weak) return {start:first||'', cls:'same', msg:`Pichhli baar kuch sets ${lo} reps se kam the. Aaj same weight (${first||'bodyweight'}${first?' kg':''}) – pehle reps poore karo.`};
+  return {start:first||'', cls:'same', msg:`Same weight${first?' ('+first+' kg)':''} rakho aur har set me ${hi} reps tak pahuncho. Phir badhana.`};
+}
+function todaySets(e){
+  if(setLog[TODAY]?.[e.id]) return setLog[TODAY][e.id];
+  const sg=suggestion(e), st=stepOf(e);
+  return Array.from({length:e.sets},(_,i)=>({kg: sg.start===''?'':r2(+sg.start+i*st), reps:'', done:false}));
+}
+function saveSets(id, arr){ (setLog[TODAY]=setLog[TODAY]||{})[id]=arr; LS.set('sets',setLog); }
+
+function renderDayTabs(){
+  document.getElementById('dayTabs').innerHTML = PLAN.map((d,i)=>
+    `<button class="${i===selDay?'active':''} ${i===todayIdx?'today':''}" data-i="${i}"><b>${d.day}</b><small>${d.title}</small></button>`).join('')
+    + `<button disabled style="opacity:.55"><b>Sat–Sun</b><small>Rest</small></button>`;
+  document.querySelectorAll('#dayTabs button[data-i]').forEach(b=>b.onclick=()=>{selDay=+b.dataset.i;renderWorkout();});
+  document.querySelector('#dayTabs .active')?.scrollIntoView({inline:'nearest',block:'nearest'});
+}
+function trackerHTML(e){
+  const sets=todaySets(e), sg=suggestion(e), h=exHistory(e.id), last=h[h.length-1], st=stepOf(e);
+  const lastTxt = last ? `<div class="last muted">📅 Last time (${ago(last.d)}): <b style="color:var(--text)">${last.sets.map(s=>`${s.kg||'BW'}${s.kg?'kg':''}×${s.reps||'?'}`).join(', ')}</b></div>` : '';
+  const steps=[0,1,1.25,2,2.5,5,10];
+  const rows=sets.map((s,i)=>`<div class="setrow ${s.done?'done':''}" data-ex="${e.id}" data-s="${i}">
+      <span class="sn">${i+1}</span>
+      <input type="number" inputmode="decimal" step="0.25" placeholder="${e.step===0?'BW':'kg'}" value="${s.kg}" data-f="kg">
+      <input type="number" inputmode="numeric" placeholder="${e.timed?'sec':repRange(e).hi}" value="${s.reps}" data-f="reps">
+      <button class="ok" data-ok>✓</button></div>`).join('');
+  const hist = h.length ? `<details class="hist"><summary>📜 History (${h.length} sessions)</summary><table><tbody>${h.slice(-8).reverse().map((x,i,a)=>{
+      const prev=a[i+1], t=topKg(x.sets), pt=prev?topKg(prev.sets):null;
+      const arrow = pt==null?'':t>pt?`<span class="up">▲ ${r2(t-pt)}</span>`:t<pt?`<span class="down">▼ ${r2(pt-t)}</span>`:'<span class="muted">=</span>';
+      return `<tr><td class="muted">${fmtD(x.d)}</td><td>${x.sets.map(s=>`${s.kg||'BW'}×${s.reps||'?'}`).join(' · ')}</td><td class="n">${arrow}</td></tr>`;}).join('')}</tbody></table></details>` : '';
+  return `<div class="tracker">
+    ${lastTxt}
+    <div class="next ${sg.cls}">${sg.msg}</div>
+    <div class="stepsel"><span class="small">Har set ke baad weight +</span>
+      <select data-step="${e.id}">${steps.map(v=>`<option value="${v}" ${v===st?'selected':''}>${v} kg</option>`).join('')}</select>
+      <button class="btn ghost sm" data-fill="${e.id}" title="Set 1 ke weight se baaki sets bharo">↻ Fill</button></div>
+    <div class="sethead"><span>Set</span><span>${e.step===0?'Extra kg':'Weight kg'}</span><span>${e.timed?'Seconds':'Reps'}</span><span>Done</span></div>
+    ${rows}
+    <div style="display:flex;gap:6px;margin-top:4px"><button class="btn ghost sm" data-add="${e.id}">+ Set</button><button class="btn ghost sm" data-rm="${e.id}">− Set</button></div>
+    ${hist}
+  </div>`;
+}
+function renderWorkout(){
+  renderDayTabs();
+  const d=PLAN[selDay];
+  document.getElementById('dayHead').innerHTML=`<h2 style="margin-top:4px">${d.day}: ${d.title}</h2><p class="muted small" style="margin:-6px 0 14px">${d.focus} · ~70–80 min · ${selDay===todayIdx?'<span class="pill a">Aaj ka din</span>':'<span class="pill">Sets aaj ki date me save honge</span>'}</p>`;
+  document.getElementById('dayHead').innerHTML+=`<button class="btn gymbtn" onclick="openGym(${selDay})">▶ Start Gym Mode <small>ek-ek exercise, bade buttons, rest timer</small></button>`;
+  document.getElementById('exList').innerHTML = d.ex.map((e,i)=>`<div class="ex" id="ex-${e.id}">
+      <div>${vizHTML(e,i)}</div>
+      <div>
+        <h3>${e.name}</h3>
+        <div class="meta">${metaHTML(e)}</div>
+        ${howHTML(e,i===0)}
+        ${trackerHTML(e)}
+      </div></div>`).join('');
+}
+const restTxt = e => e.rest>=60 ? Math.floor(e.rest/60)+':'+pad(e.rest%60)+' min' : e.rest+' sec';
+const metaHTML = e => `<span class="pill a">${e.sets} × ${e.reps}</span><span class="pill o">Rest ${restTxt(e)}</span><span class="pill">${e.muscles}</span>`;
+const howHTML = (e,open) => `<details class="how" ${open?'open':''}><summary>Kaise karna hai</summary>
+  <ol>${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  <div class="warn">⚠️ ${e.mistakes}</div>
+  <div class="tip">🧑‍🏫 <b>Trainer tip:</b> ${e.tip}</div></details>`;
+function vizHTML(e,i){
+  const anim = vizMode[e.id]==='anim';
+  return `<div class="viz ${anim?'anim':''}" data-id="${e.id}">
+    <span class="num">#${i+1}</span>
+    <div class="photos"><img class="a" src="${IMG(e.img)}0.jpg" alt="${e.name} start" onerror="noImg(this)"><img class="b" src="${IMG(e.img)}1.jpg" alt="${e.name} finish" onerror="noImg(this)"><span class="tag ta">START</span><span class="tag tb">FINISH</span></div>
+    <svg viewBox="0 0 200 155" data-anim="${e.anim}"></svg>
+    <div class="ctrl"><button data-v="photo" class="${anim?'':'on'}">📷 Photo</button><button data-v="anim" class="${anim?'on':''}">🕺 Animation</button></div>
+  </div>`;
+}
+// shared handler for Photo/Animation toggle and tap-to-pause on photos
+function vizClick(t){
+  if(t.dataset.v){ const v=t.closest('.viz'), id=v.dataset.id; vizMode[id]=t.dataset.v; LS.set('viz',vizMode);
+    v.classList.toggle('anim',t.dataset.v==='anim'); v.querySelectorAll('.ctrl button').forEach(b=>b.classList.toggle('on',b===t)); return true; }
+  if(t.closest('.photos')){ const v=t.closest('.viz'); if(v.classList.contains('paused')) v.classList.toggle('showb'); else v.classList.add('paused'); return true; }
+  return false;
+}
+// shared set editing (used by list view and gym mode)
+function setVal(e,i,f,v){
+  const arr=todaySets(e).map(x=>({...x}));
+  arr[i][f]=v;
+  if(f==='kg'){ arr[i].manual=true;
+    if(v!=='') for(let j=i+1;j<arr.length;j++){ if(!arr[j].done && !arr[j].manual) arr[j].kg=r2(v+(j-i)*stepOf(e)); } }
+  saveSets(e.id,arr); return arr;
+}
+function toggleDone(e,i){
+  const arr=todaySets(e).map(x=>({...x}));
+  arr[i].done=!arr[i].done;
+  if(arr[i].done && arr[i].reps==='') arr[i].reps=repRange(e).hi;
+  saveSets(e.id,arr); return arr;
+}
+function noImg(img){
+  const src=img.getAttribute('src');
+  if(src.startsWith('images/')){ img.src=IMG_WEB+src.slice(7); return; }   // local missing → try online
+  const v=img.closest('.viz'); v.classList.add('anim'); v.querySelector('[data-v=photo]').style.display='none'; v.querySelector('[data-v=anim]').classList.add('on'); }
+function rerenderEx(id){
+  const e=EXMAP[id], el=document.getElementById('ex-'+id); if(!el) return;
+  el.querySelector('.tracker').outerHTML=trackerHTML(e);
+  renderToday();
+}
+// event delegation for workout page
+document.getElementById('exList').addEventListener('click',ev=>{
+  const t=ev.target;
+  if(vizClick(t)) return;
+  if(t.dataset.ok!==undefined){
+    const row=t.closest('.setrow'), id=row.dataset.ex, i=+row.dataset.s, e=EXMAP[id], arr=toggleDone(e,i);
+    rerenderEx(id);
+    if(arr[i].done){ buzz(40); startTimer(e.rest); }
+    return;
+  }
+  if(t.dataset.add){ const e=EXMAP[t.dataset.add], arr=todaySets(e).map(x=>({...x})), l=arr[arr.length-1];
+    arr.push({kg: l&&l.kg!==''? r2(+l.kg+stepOf(e)) : '', reps:'', done:false}); saveSets(e.id,arr); rerenderEx(e.id); return; }
+  if(t.dataset.rm){ const e=EXMAP[t.dataset.rm], arr=todaySets(e).map(x=>({...x})); if(arr.length>1){arr.pop(); saveSets(e.id,arr); rerenderEx(e.id);} return; }
+  if(t.dataset.fill){ const e=EXMAP[t.dataset.fill], arr=todaySets(e).map(x=>({...x})), st=stepOf(e), b=arr[0].kg;
+    if(b===''){ alert('Pehle Set 1 ka weight daalo'); return; }
+    arr.forEach((s,i)=>{ if(!s.done){ s.kg=r2(+b+i*st); s.manual=false; } }); saveSets(e.id,arr); rerenderEx(e.id); return; }
+});
+document.getElementById('exList').addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.dataset.step){ const e=EXMAP[t.dataset.step]; stepCfg[e.id]=+t.value; LS.set('step',stepCfg);
+    if(!setLog[TODAY]?.[e.id]){ rerenderEx(e.id); return; }
+    const arr=todaySets(e).map(x=>({...x})), b=arr[0].kg;
+    if(b!=='') arr.forEach((s,i)=>{ if(i>0&&!s.done&&!s.manual) s.kg=r2(+b+i*stepOf(e)); });
+    saveSets(e.id,arr); rerenderEx(e.id); return; }
+  if(t.dataset.f){
+    const row=t.closest('.setrow'), id=row.dataset.ex, i=+row.dataset.s;
+    setVal(EXMAP[id], i, t.dataset.f, t.value===''?'':+t.value); rerenderEx(id);
+  }
+});
+
+/* ---------------- phone helpers: vibration, beep, keep screen on ---------------- */
+const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+let actx=null;
+function unlockAudio(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} }
+function beep(){
+  try{ unlockAudio(); const t0=actx.currentTime;
+    [0,0.3,0.6].forEach((d,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=i===2?1320:880;
+      g.gain.setValueAtTime(0.35,t0+d); g.gain.exponentialRampToValueAtTime(0.001,t0+d+0.22); o.connect(g).connect(actx.destination); o.start(t0+d); o.stop(t0+d+0.25); });
+  }catch(e){}
+}
+let wakeLock=null;
+async function keepAwake(on){
+  try{ if(on){ if(!wakeLock && navigator.wakeLock) wakeLock=await navigator.wakeLock.request('screen'); wakeLock?.addEventListener?.('release',()=>{wakeLock=null;}); }
+       else { await wakeLock?.release(); wakeLock=null; } }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(gym.open && document.visibilityState==='visible'){ keepAwake(true); tick(); } });
+
+/* ---------------- rest timer (small pill on list page, full screen in gym mode) ---------------- */
+let tEnd=0, tTotal=1, tInt=null, tNext='';
+function startTimer(sec,next=''){
+  tEnd=Date.now()+sec*1000; tTotal=sec; tNext=next;
+  if(gym.open){ document.getElementById('gRest').hidden=false; document.getElementById('gNext').innerHTML=next; }
+  else document.getElementById('timer').classList.add('show');
+  clearInterval(tInt); tInt=setInterval(tick,250); tick();
+}
+function stopTimer(){ clearInterval(tInt); tEnd=0; document.getElementById('timer').classList.remove('show'); document.getElementById('gRest').hidden=true; }
+function tick(){
+  if(!tEnd) return;
+  const ms=Math.max(0,tEnd-Date.now()), left=Math.ceil(ms/1000), txt=Math.floor(left/60)+':'+pad(left%60);
+  document.getElementById('tLeft').textContent=txt;
+  document.getElementById('gTime').textContent=txt;
+  const C=2*Math.PI*104; document.getElementById('gArc').setAttribute('stroke-dasharray',`${C*ms/(tTotal*1000)} ${C}`);
+  document.getElementById('gRest').classList.toggle('soon',left<=10);
+  if(ms<=0){
+    clearInterval(tInt); tEnd=0; beep(); buzz([300,120,300]);
+    document.getElementById('tLeft').textContent='GO! 💪'; document.getElementById('gTime').textContent='GO!';
+    setTimeout(()=>{ if(!tEnd){ document.getElementById('timer').classList.remove('show'); document.getElementById('gRest').hidden=true; } },1500);
+  }
+}
+const addTime=()=>{ if(!tEnd) return; tEnd+=30000; tTotal+=30; tick(); };
+document.getElementById('tAdd').onclick=addTime;
+document.getElementById('tSkip').onclick=stopTimer;
+document.getElementById('gAdd').onclick=addTime;
+document.getElementById('gSkip').onclick=stopTimer;
+
+/* ---------------- GYM MODE: one exercise at a time, big buttons, no typing needed ---------------- */
+const gym={open:false, d:0, i:0, s:0, start:0};
+const curSet = e => { const a=todaySets(e), k=a.findIndex(x=>!x.done); return k<0 ? a.length-1 : k; };
+const exDone = e => { const a=setLog[TODAY]?.[e.id]; return !!a && a.every(x=>x.done); };
+function openGym(d){
+  unlockAudio();
+  const ex=PLAN[d].ex, first=ex.findIndex(e=>!exDone(e));
+  Object.assign(gym,{open:true, d, i:first<0?0:first, start:gym.d===d&&gym.start?gym.start:Date.now()});
+  gym.s=curSet(ex[gym.i]);
+  document.getElementById('gym').hidden=false; document.body.classList.add('gymon');
+  document.getElementById('timer').classList.remove('show');
+  if(tEnd){ document.getElementById('gRest').hidden=false; }
+  keepAwake(true);
+  if(!window.history.state?.gym) window.history.pushState({gym:1},'');   // phone back button closes gym mode
+  renderGym();
+}
+function closeGym(fromBack){
+  gym.open=false; document.getElementById('gym').hidden=true; document.body.classList.remove('gymon');
+  keepAwake(false);
+  if(tEnd) document.getElementById('timer').classList.add('show');
+  if(!fromBack && window.history.state?.gym) window.history.back();
+  go(document.querySelector('nav button.active')?.dataset.tab||'today');
+}
+window.addEventListener('popstate',()=>{ if(gym.open) closeGym(true); });
+function gymGoto(i){
+  const ex=PLAN[gym.d].ex; if(i<0||i>=ex.length) return;
+  gym.i=i; gym.s=curSet(ex[i]); renderGym(); document.getElementById('gBody').scrollTop=0;
+}
+function renderGym(){
+  const day=PLAN[gym.d], ex=day.ex, e=ex[gym.i];
+  document.getElementById('gDay').textContent=`${day.day} · ${day.title}`;
+  document.getElementById('gCount').textContent=`Exercise ${gym.i+1} / ${ex.length}`;
+  document.getElementById('gDots').innerHTML=ex.map((x,i)=>`<button class="${exDone(x)?'done':''} ${i===gym.i?'cur':''}" data-gi="${i}" aria-label="${x.name}"></button>`).join('');
+  if(ex.every(exDone)) return renderGymFinish();
+  const sets=todaySets(e), s=Math.min(gym.s,sets.length-1), cur=sets[s], st=stepOf(e)||2.5, sg=suggestion(e), {hi}=repRange(e);
+  const allDone=sets.every(x=>x.done);
+  const h=exHistory(e.id), last=h[h.length-1];
+  document.getElementById('gBody').innerHTML=`
+    <div class="gviz">${vizHTML(e,gym.i)}</div>
+    <h2 class="gname">${e.name}</h2>
+    <div class="meta">${metaHTML(e)}</div>
+    ${last?`<div class="last muted">📅 Last (${ago(last.d)}): <b style="color:var(--text)">${last.sets.map(x=>`${x.kg||'BW'}×${x.reps||'?'}`).join(', ')}</b></div>`:''}
+    <div class="next ${sg.cls}">${sg.msg}</div>
+    <div class="gsets">${sets.map((x,i)=>`<button class="gchip ${x.done?'done':''} ${i===s?'cur':''}" data-gs="${i}"><b>${x.done?'✓ ':''}Set ${i+1}</b><span>${x.kg===''?(e.step===0?'BW':'– kg'):x.kg+' kg'} × ${x.reps===''?hi:x.reps}</span></button>`).join('')}
+      <button class="gchip add" data-gadd>＋<span>set</span></button></div>
+    <div class="gstep">
+      <div class="gfield"><label>${e.step===0?'EXTRA WEIGHT (kg)':'WEIGHT (kg)'}</label>
+        <div class="gctl"><button data-gk="-1" aria-label="less weight">−</button><input type="number" inputmode="decimal" step="0.25" value="${cur.kg}" placeholder="${e.step===0?'BW':'0'}" data-gin="kg"><button data-gk="1" aria-label="more weight">+</button></div>
+        <small>± ${st} kg</small></div>
+      <div class="gfield"><label>${e.timed?'SECONDS':'REPS'}</label>
+        <div class="gctl"><button data-gr="-1" aria-label="fewer reps">−</button><input type="number" inputmode="numeric" value="${cur.reps}" placeholder="${hi}" data-gin="reps"><button data-gr="1" aria-label="more reps">+</button></div>
+        <small>target ${e.reps}</small></div>
+    </div>
+    <button class="gdone ${cur.done?'undo':''}" data-gdone>${cur.done?`↺ Undo Set ${s+1}`:`✓ SET ${s+1} DONE`}</button>
+    ${allDone&&gym.i<ex.length-1?`<button class="btn gnextbig" data-gnav="1">Exercise complete ✅ — Next: ${ex[gym.i+1].name} →</button>`:''}
+    ${howHTML(e,false)}
+    <div class="gnav"><button class="btn ghost" data-gnav="-1" ${gym.i===0?'disabled':''}>◀ Prev</button><button class="btn ghost" data-gnav="1" ${gym.i===ex.length-1?'disabled':''}>Next ▶</button></div>`;
+}
+function renderGymFinish(){
+  const day=PLAN[gym.d]; let sets=0, vol=0;
+  day.ex.forEach(e=>(setLog[TODAY]?.[e.id]||[]).forEach(x=>{ if(x.done){ sets++; vol+=(+x.kg||0)*(+x.reps||0); } }));
+  const mins=Math.round((Date.now()-gym.start)/60000);
+  document.getElementById('gBody').innerHTML=`<div class="gfinish"><div style="font-size:64px">🎉</div><h2>Workout complete!</h2>
+    <p class="muted">${day.day} · ${day.title}</p>
+    <div class="grid g4" style="margin:18px 0"><div class="card stat"><div class="v">${sets}</div><div class="l">sets</div></div>
+    <div class="card stat"><div class="v">${Math.round(vol).toLocaleString('en-IN')}</div><div class="l">kg total volume</div></div>
+    <div class="card stat"><div class="v">${mins}</div><div class="l">minutes</div></div></div>
+    <p class="small muted">Ab 30 min ke andar protein lo (whey / paneer / eggs) 💪</p>
+    <button class="btn" style="width:100%;height:54px;margin-top:14px" onclick="closeGym()">Done</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" data-gi="0">Review exercises</button></div>`;
+}
+document.getElementById('gym').addEventListener('click',ev=>{
+  const t=ev.target.closest('button,.photos,[data-gi]')||ev.target;
+  unlockAudio();
+  if(vizClick(ev.target)) return;
+  const e=PLAN[gym.d].ex[gym.i];
+  if(t.id==='gClose') return closeGym();
+  if(t.dataset.gi!==undefined){ gymGoto(+t.dataset.gi); return; }
+  if(t.dataset.gnav){ gymGoto(gym.i+(+t.dataset.gnav)); return; }
+  if(t.dataset.gs!==undefined){ gym.s=+t.dataset.gs; renderGym(); return; }
+  if(t.dataset.gadd!==undefined){ const arr=todaySets(e).map(x=>({...x})), l=arr[arr.length-1];
+    arr.push({kg: l&&l.kg!==''? r2(+l.kg+stepOf(e)) : '', reps:'', done:false}); saveSets(e.id,arr); gym.s=arr.length-1; renderGym(); return; }
+  if(t.dataset.gk){ const cur=todaySets(e)[gym.s], st=stepOf(e)||2.5;
+    let v=(cur.kg===''?0:+cur.kg)+(+t.dataset.gk)*st; v=v<=0?'':r2(v);
+    setVal(e,gym.s,'kg',v); buzz(10); renderGym(); return; }
+  if(t.dataset.gr){ const cur=todaySets(e)[gym.s], base=cur.reps===''?repRange(e).hi:+cur.reps;
+    setVal(e,gym.s,'reps',Math.max(0,base+(+t.dataset.gr)*(e.timed?5:1))); buzz(10); renderGym(); return; }
+  if(t.dataset.gdone!==undefined){
+    const arr=toggleDone(e,gym.s);
+    if(!arr[gym.s].done){ renderGym(); return; }
+    buzz(60);
+    const ex=PLAN[gym.d].ex, nextIdx=arr.findIndex(x=>!x.done);
+    let next;
+    if(nextIdx>=0){ gym.s=nextIdx; const n=arr[nextIdx]; next=`Next: <b>Set ${nextIdx+1}</b> · ${n.kg===''?'BW':n.kg+' kg'} × ${n.reps===''?repRange(e).hi:n.reps}`; }
+    else { const ni=ex.findIndex((x,i)=>i>gym.i&&!exDone(x)), j=ni<0?ex.findIndex(x=>!exDone(x)):ni;
+      if(j<0){ renderGym(); stopTimer(); beep(); return; }       // whole workout finished
+      gym.i=j; gym.s=curSet(ex[j]); next=`Next exercise: <b>${ex[j].name}</b>`; }
+    renderGym(); document.getElementById('gBody').scrollTop=0;
+    startTimer(e.rest,next);
+  }
+});
+document.getElementById('gym').addEventListener('change',ev=>{
+  const t=ev.target; if(!t.dataset.gin) return;
+  setVal(PLAN[gym.d].ex[gym.i], gym.s, t.dataset.gin, t.value===''?'':+t.value); renderGym();
+});
+// swipe left/right on the picture to change exercise
+let sx=null, sy=null;
+document.getElementById('gBody').addEventListener('touchstart',ev=>{ if(!ev.target.closest('.gviz')) return; sx=ev.touches[0].clientX; sy=ev.touches[0].clientY; },{passive:true});
+document.getElementById('gBody').addEventListener('touchend',ev=>{ if(sx==null) return; const dx=ev.changedTouches[0].clientX-sx, dy=ev.changedTouches[0].clientY-sy; sx=null;
+  if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) gymGoto(gym.i+(dx<0?1:-1)); },{passive:true});
+setInterval(()=>{ if(!gym.open) return; const s=Math.floor((Date.now()-gym.start)/1000);
+  document.getElementById('gClock').textContent=Math.floor(s/60)+':'+pad(s%60); },1000);
+
+/* ---------------- food ---------------- */
+const FOODS = [
+ ['Roti / Chapati (1)',100,3,18,2],['Rice cooked (1 cup)',205,4,45,0.5],['Brown rice (1 cup)',215,5,45,1.8],
+ ['Dal (1 bowl)',150,9,20,4],['Rajma (1 bowl)',210,10,35,3],['Chole (1 bowl)',230,11,35,5],['Sabzi (1 bowl)',120,3,12,7],
+ ['Paneer (100 g)',265,18,4,20],['Soya chunks dry (50 g)',172,26,16,0.3],['Tofu (100 g)',145,15,3,8],
+ ['Egg whole (1)',72,6,0.5,5],['Egg white (1)',17,3.6,0.2,0],['Boiled eggs (3)',216,18,1.5,15],
+ ['Chicken breast (100 g)',165,31,0,3.6],['Chicken curry (1 bowl)',300,25,8,18],['Fish (100 g)',200,22,0,12],
+ ['Milk full cream (250 ml)',160,8,12,9],['Milk toned (250 ml)',125,8,12,5],['Curd / Dahi (1 bowl)',100,6,8,5],['Greek yogurt (150 g)',130,15,6,5],
+ ['Whey protein (1 scoop)',120,24,3,1.5],['Peanut butter (1 tbsp)',95,4,3,8],['Peanuts (30 g)',170,7.5,5,14],['Almonds (10)',70,2.6,2.5,6],
+ ['Oats (50 g dry)',190,7,33,3.5],['Banana (1)',105,1.3,27,0.4],['Apple (1)',95,0.5,25,0.3],['Mango (1)',150,2,38,1],
+ ['Bread slice (1)',75,3,14,1],['Brown bread slice (1)',70,3.5,12,1],['Poha (1 plate)',250,5,45,6],['Upma (1 plate)',250,6,40,8],
+ ['Idli (2)',150,4,30,1],['Dosa plain (1)',170,4,28,5],['Masala dosa (1)',350,7,50,14],['Aloo paratha (1)',290,6,38,13],['Paneer paratha (1)',320,13,35,15],
+ ['Khichdi (1 bowl)',250,8,40,6],['Sprouts (1 bowl)',100,7,17,0.5],['Sweet potato (100 g)',86,1.6,20,0.1],['Potato boiled (100 g)',87,2,20,0.1],
+ ['Ghee (1 tsp)',45,0,0,5],['Banana shake (300 ml)',280,10,45,8],['Mass gainer shake (DIY)',650,30,90,18],
+ ['Samosa (1)',260,4,30,14],['Biryani chicken (1 plate)',500,22,60,18],['Maggi (1 pack)',350,8,48,14],['Pizza slice (1)',285,12,36,10],['Burger (1)',350,15,40,14],
+ ['Chai with sugar (1 cup)',90,3,12,3],['Cold drink (300 ml)',130,0,33,0],['Dark chocolate (20 g)',110,1.5,9,8],['Makhana roasted (30 g)',105,3,20,0.5],
+];
+let custom = LS.get('custom', []);
+let food = LS.get('food', {});
+let water = LS.get('water', {});
+let foodDate = new Date();
+let selFood = null;
+const allFoods = () => [...custom, ...FOODS];
+
+function renderFoodList(){
+  const q=document.getElementById('foodSearch').value.trim().toLowerCase();
+  const list=allFoods().filter(f=>f[0].toLowerCase().includes(q)).slice(0,60);
+  document.getElementById('foodList').innerHTML=list.map(f=>`<button class="chip ${selFood&&selFood[0]===f[0]?'sel':''}" data-n="${encodeURIComponent(f[0])}">${f[0]}</button>`).join('')||'<span class="small muted">Nahi mila – custom food add karo.</span>';
+  document.querySelectorAll('#foodList .chip').forEach(c=>c.onclick=()=>{
+    selFood=allFoods().find(f=>f[0]===decodeURIComponent(c.dataset.n));
+    document.getElementById('selInfo').innerHTML=`<b>${selFood[0]}</b>: ${selFood[1]} kcal · P ${selFood[2]}g · C ${selFood[3]}g · F ${selFood[4]}g (per serving)`;
+    renderFoodList();
+  });
+}
+function dayTotals(k){ return (food[k]||[]).reduce((t,x)=>({k:t.k+x.k,p:t.p+x.p,c:t.c+x.c,f:t.f+x.f}),{k:0,p:0,c:0,f:0}); }
+function ringSVG(val,max,color){
+  const r=62, C=2*Math.PI*r, pct=Math.min(val/max,1);
+  return `<circle cx="75" cy="75" r="${r}" fill="none" stroke="#1e252d" stroke-width="13"/>
+  <circle cx="75" cy="75" r="${r}" fill="none" stroke="${val>max*1.1?'#ff5d8f':color}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 75 75)"/>`;
+}
+function macroBarsHTML(tot,T){
+  const rows=[['Protein',tot.p,T.protein,'var(--accent)'],['Carbs',tot.c,T.carbs,'var(--blue)'],['Fat',tot.f,T.fat,'var(--yellow)']];
+  return rows.map(([n,v,m,c])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between" class="small"><span>${n}</span><span class="muted">${Math.round(v)} / ${m} g</span></div><div class="bar"><i style="width:${Math.min(v/m*100,100)}%;background:${c}"></i></div></div>`).join('');
+}
+function waterHTML(k){
+  const n=water[k]||0;
+  return Array.from({length:14},(_,i)=>`<button class="glass ${i<n?'full':''}" data-w="${i+1}" data-k="${k}" title="${(i+1)*250} ml"></button>`).join('')+`<span class="small muted" style="align-self:center;margin-left:6px">${(n*0.25).toFixed(2)} L / 3.5 L</span>`;
+}
+function bindWater(){
+  document.querySelectorAll('.glass').forEach(g=>g.onclick=()=>{
+    const k=g.dataset.k, v=+g.dataset.w; water[k]=(water[k]===v)?v-1:v; LS.set('water',water); renderFood(); renderToday();
+  });
+}
+function renderFood(){
+  const k=dkey(foodDate), T=targets(profile), tot=dayTotals(k);
+  document.getElementById('foodDate').textContent = k===TODAY ? 'Today' : foodDate.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  document.getElementById('kcalRing').innerHTML=ringSVG(tot.k,T.kcal,'#b6f23a');
+  document.getElementById('kcalNum').textContent=Math.round(tot.k);
+  document.getElementById('kcalOf').textContent=`of ${T.kcal} kcal`;
+  document.getElementById('macroBars').innerHTML=macroBarsHTML(tot,T)+`<div class="small muted">${tot.k<T.kcal?`Aur ${Math.round(T.kcal-tot.k)} kcal khana hai.`:'Target poora! 👏'}</div>`;
+  const items=food[k]||[];
+  document.getElementById('logBody').innerHTML=items.length?items.map((x,i)=>`<tr><td class="small muted hm">${x.meal}</td><td>${x.n}</td><td class="n">${x.q}</td><td class="n">${Math.round(x.k)}</td><td class="n">${x.p.toFixed(1)}</td><td class="n hm">${x.c.toFixed(0)}</td><td class="n hm">${x.f.toFixed(0)}</td><td><button class="del" data-i="${i}">✕</button></td></tr>`).join('')
+    :`<tr><td colspan="8" class="muted small">Abhi kuch log nahi hua.</td></tr>`;
+  document.querySelectorAll('#logBody .del').forEach(b=>b.onclick=()=>{food[k].splice(+b.dataset.i,1);LS.set('food',food);renderFood();renderToday();});
+  document.getElementById('waterFood').innerHTML=waterHTML(k);
+  bindWater();
+}
+
+/* ---------------- today ---------------- */
+function renderToday(){
+  const T=targets(profile), tot=dayTotals(TODAY);
+  const now=new Date(); const h=now.getHours();
+  document.getElementById('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' 👋';
+  document.getElementById('todaySub').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+' · '+(todayIdx>=0?`Aaj: ${PLAN[todayIdx].title}`:'Aaj rest day hai');
+  document.getElementById('hdrInfo').textContent=`${profile.w} kg · ${profile.h} cm · ${profile.a} yrs`;
+  const bmiTxt=T.bmi<18.5?'Underweight':T.bmi<25?'Normal':T.bmi<30?'Overweight':'Obese';
+  document.getElementById('stats').innerHTML=[
+    [T.bmi.toFixed(1),'BMI · '+bmiTxt],[T.kcal,'Daily kcal target'],[T.protein+' g','Daily protein'],[`${Math.round(tot.k)}`,`/ ${T.kcal} kcal aaj`],[`${Math.round(tot.p)} g`,`/ ${T.protein} g protein aaj`]
+  ].map(([v,l])=>`<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  let w;
+  if(todayIdx<0){ w=`<h3>🛌 ${REST_DAY.title}</h3><p class="muted small" style="margin-top:8px">${REST_DAY.text}</p>`; }
+  else{
+    const d=PLAN[todayIdx], log=setLog[TODAY]||{};
+    let doneSets=0,total=0;
+    w=`<h3>🏋️ ${d.day}: ${d.title}</h3><ul style="list-style:none;margin-top:10px">`+d.ex.map(e=>{
+      const arr=log[e.id]||[], c=arr.filter(s=>s.done).length, n=Math.max(e.sets,arr.length); doneSets+=c; total+=n;
+      const sg=suggestion(e);
+      return `<li style="padding:7px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><span>${c>=n?'✅':'⬜'} ${e.name}</span><span class="small muted" style="white-space:nowrap">${c}/${n}</span></div>${sg.start!==''?`<div class="small ${sg.cls==='up'?'up':'muted'}">Aaj start: ${sg.start} kg${sg.cls==='up'?' ▲':''}</div>`:''}</li>`;
+    }).join('')+`</ul><div class="bar" style="margin-top:12px"><i style="width:${doneSets/total*100}%;background:var(--accent)"></i></div>
+    <div class="row" style="margin-top:12px"><span class="small muted">${doneSets}/${total} sets done</span><button class="btn ghost" style="flex:0;white-space:nowrap" onclick="selDay=todayIdx;go('workout')">List view</button></div>
+    <button class="btn gymbtn" style="margin:12px 0 0" onclick="openGym(todayIdx)">▶ ${doneSets?'Continue':'Start'} Gym Mode<small>ek-ek exercise · bade buttons · rest timer</small></button>`;
+  }
+  document.getElementById('todayWorkout').innerHTML=w;
+  document.getElementById('todayFood').innerHTML=macroBarsHTML(tot,T)+`<div class="bar"><i style="width:${Math.min(tot.k/T.kcal*100,100)}%;background:var(--accent2)"></i></div><div class="row" style="margin-top:10px"><span class="small muted">${Math.round(tot.k)} / ${T.kcal} kcal</span><button class="btn ghost" style="flex:0;white-space:nowrap" onclick="go('food')">+ Add food</button></div>`;
+  document.getElementById('waterToday').innerHTML=waterHTML(TODAY);
+  bindWater();
+}
+
+/* ---------------- diet guide ---------------- */
+function renderDiet(){
+  const T=targets(profile);
+  document.getElementById('dietSub').textContent=`Tumhara target: ~${T.kcal} kcal · ${T.protein} g protein · ${T.carbs} g carbs · ${T.fat} g fat. Neeche ek sample din (~2,700 kcal, veg + non-veg options).`;
+  const M=[
+    ['☀️ Breakfast (8 AM) ~650 kcal',['Oats 60 g milk (250 ml) me + 1 banana + 1 tbsp peanut butter','Non-veg: + 3 boiled eggs  |  Veg: + 10 almonds + 1 more glass milk']],
+    ['🍛 Lunch (1 PM) ~700 kcal',['3 roti + 1 cup rice','1 bowl dal / rajma + sabzi + salad','Veg: 100 g paneer  |  Non-veg: 150 g chicken','1 bowl curd']],
+    ['🍌 Pre-workout (5 PM) ~300 kcal',['2 bread slice + peanut butter, ya 1 banana + 30 g peanuts','Black coffee (optional) 30 min pehle']],
+    ['🥤 Post-workout ~250 kcal',['1 scoop whey paani/milk me, ya 1 bowl soya chunks / 4 egg whites','1 banana']],
+    ['🌙 Dinner (9 PM) ~650 kcal',['3 roti / 1 plate khichdi','Paneer bhurji / soya sabzi / chicken curry','Salad + 1 tsp ghee']],
+    ['🥛 Before bed ~200 kcal',['1 glass milk (haldi optional)','Slow protein raat bhar muscle repair ke liye']],
+  ];
+  document.getElementById('meals').innerHTML=M.map(([h,l])=>`<div class="card meal"><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+}
+
+/* ---------------- progress ---------------- */
+let bw = LS.get('bw', []);
+function renderProgress(){
+  bw.sort((a,b)=>a.d.localeCompare(b.d));
+  const svg=document.getElementById('bwChart');
+  if(bw.length<2){ svg.innerHTML=`<text x="200" y="90" fill="#8b96a5" font-size="13" text-anchor="middle">2+ entries add karo graph dekhne ke liye</text>`; }
+  else{
+    const ys=bw.map(x=>x.kg), mn=Math.min(...ys)-1, mxv=Math.max(...ys)+1;
+    const X=i=>30+i*(350/(bw.length-1)), Y=v=>160-(v-mn)/(mxv-mn)*140;
+    svg.innerHTML=`<line x1="30" y1="160" x2="390" y2="160" stroke="#2a323c"/>
+      <text x="4" y="${Y(mxv-1)+4}" fill="#8b96a5" font-size="10">${(mxv-1).toFixed(1)}</text><text x="4" y="${Y(mn+1)+4}" fill="#8b96a5" font-size="10">${(mn+1).toFixed(1)}</text>
+      <polyline points="${bw.map((x,i)=>`${X(i)},${Y(x.kg)}`).join(' ')}" fill="none" stroke="#b6f23a" stroke-width="2.5"/>`+bw.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="3.5" fill="#b6f23a"/>`).join('');
+  }
+  document.getElementById('bwList').innerHTML=bw.slice(-6).reverse().map(x=>`${fmtD(x.d)}: <b style="color:var(--text)">${x.kg} kg</b>`).join(' · ');
+  let cells='', cnt=0;
+  for(let i=27;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i); const k=dkey(d);
+    const done=setLog[k]&&Object.values(setLog[k]).some(a=>a.some(s=>s.done)); if(done) cnt++;
+    cells+=`<div title="${k}" style="aspect-ratio:1;border-radius:5px;background:${done?'var(--accent)':'var(--card2)'};border:1px solid var(--line)"></div>`;
+  }
+  document.getElementById('streak').innerHTML=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:260px">${cells}</div><p class="small muted" style="margin-top:8px">${cnt} workouts last 28 days (target 20)</p>`;
+  const rows=ALL_EX.map(e=>{
+    const all=Object.keys(setLog).sort().filter(d=>setLog[d][e.id]?.some(s=>s.done)).map(d=>({d,sets:setLog[d][e.id].filter(s=>s.done)}));
+    if(!all.length) return '';
+    const last=all[all.length-1], best=Math.max(...all.map(x=>topKg(x.sets))), first=topKg(all[0].sets), lt=topKg(last.sets), ch=r2(lt-first);
+    return `<tr><td>${e.name}</td><td class="n">${lt||'BW'}</td><td class="n"><b>${best||'BW'}</b></td><td class="n ${ch>0?'up':ch<0?'down':'muted'}">${ch>0?'+':''}${ch} kg</td><td class="n muted hm">${all.length}</td></tr>`;
+  }).join('');
+  document.getElementById('lifts').innerHTML=rows?`<table><thead><tr><th>Exercise</th><th class="n">Last</th><th class="n">Best</th><th class="n">Change</th><th class="n hm">Sessions</th></tr></thead><tbody>${rows}</tbody></table>`:'<span class="muted small">Workout page pe sets ✓ karo, yahan progress dikhega.</span>';
+}
+
+/* ---------------- profile ---------------- */
+function renderProfile(){
+  pW.value=profile.w; pH.value=profile.h; pA.value=profile.a; pS.value=profile.s; pG.value=profile.g;
+  const T=targets(profile);
+  document.getElementById('calcOut').innerHTML=`
+    <p>BMR (rest me burn): <b>${T.bmr} kcal</b> · Maintenance (5 days gym): <b>${T.tdee} kcal</b></p>
+    <p style="margin-top:6px">🎯 Daily target: <b style="color:var(--accent)">${T.kcal} kcal</b> · Protein <b>${T.protein} g</b> · Carbs <b>${T.carbs} g</b> · Fat <b>${T.fat} g</b></p>
+    <p class="muted" style="margin-top:8px">${profile.g==='bulk'?`Lean bulk: maintenance se ~350 kcal zyada. Target ~0.25–0.5 kg/week. ${profile.h} cm ke liye ${Math.round(22*(profile.h/100)**2)}–${Math.round(23.5*(profile.h/100)**2)} kg ek achha muscular goal hai.`:profile.g==='cut'?'Fat loss: ~400 kcal deficit, protein high rakho taaki muscle bache.':'Maintenance: same weight, strength badhao.'}</p>`;
+}
+
+/* ---------------- nav + init ---------------- */
+function go(tab){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===tab));
+  ({today:renderToday,workout:renderWorkout,food:renderFood,diet:renderDiet,progress:renderProgress,profile:renderProfile})[tab]();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+document.getElementById('foodSearch').oninput=renderFoodList;
+document.getElementById('addFood').onclick=()=>{
+  if(!selFood){ alert('Pehle list se food select karo'); return; }
+  const q=parseFloat(document.getElementById('foodQty').value)||1, k=dkey(foodDate);
+  (food[k]=food[k]||[]).push({n:selFood[0],q,meal:document.getElementById('foodMeal').value,k:selFood[1]*q,p:selFood[2]*q,c:selFood[3]*q,f:selFood[4]*q});
+  LS.set('food',food); renderFood();
+};
+document.getElementById('addCustom').onclick=()=>{
+  const n=cName.value.trim(); if(!n) return;
+  const f=[n,+cK.value||0,+cP.value||0,+cC.value||0,+cF.value||0];
+  custom=custom.filter(x=>x[0]!==n); custom.unshift(f); LS.set('custom',custom);
+  selFood=f; [cName,cK,cP,cC,cF].forEach(i=>i.value='');
+  document.getElementById('foodSearch').value=''; renderFoodList();
+  document.getElementById('selInfo').innerHTML=`<b>${f[0]}</b> saved & selected. Ab "Add" dabao.`;
+};
+document.getElementById('prevDay').onclick=()=>{foodDate.setDate(foodDate.getDate()-1);renderFood();};
+document.getElementById('nextDay').onclick=()=>{foodDate.setDate(foodDate.getDate()+1);renderFood();};
+document.getElementById('goToday').onclick=()=>{foodDate=new Date();renderFood();};
+document.getElementById('addBw').onclick=()=>{
+  const d=bwDate.value, kg=parseFloat(bwKg.value); if(!d||isNaN(kg)) return;
+  bw=bw.filter(x=>x.d!==d); bw.push({d,kg}); LS.set('bw',bw);
+  if(d>=(bw.map(x=>x.d).sort().pop())){ profile.w=kg; LS.set('profile',profile); }
+  bwKg.value=''; renderProgress();
+};
+document.getElementById('saveProfile').onclick=()=>{
+  profile={w:+pW.value||54,h:+pH.value||170,a:+pA.value||21,s:pS.value,g:pG.value};
+  LS.set('profile',profile); renderProfile(); renderToday();
+};
+
+bwDate.value=TODAY;
+if(!bw.length){ bw=[{d:TODAY,kg:profile.w}]; LS.set('bw',bw); }
+renderFoodList();
+renderToday();
+requestAnimationFrame(animLoop);
+</script>
+</body>
+</html>
